@@ -1,5 +1,5 @@
 import { animate, motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; hue: number };
 
@@ -147,9 +147,10 @@ export function ProgressRing({ ratio, size = 44, stroke = 4, children }: { ratio
     value.set(ratio);
   }, [ratio, value]);
   const offset = useTransform(value, (current) => circumference * (1 - current));
+  const glowId = `ring-glow-${useId().replace(/:/g, "")}`;
   return (
     <div style={{ position: "relative", width: size, height: size }}>
-      <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }} aria-hidden="true">
+      <svg width={size} height={size} style={{ transform: "rotate(-90deg)", overflow: "visible" }} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={radius} stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} fill="none" />
         <motion.circle
           cx={size / 2}
@@ -160,9 +161,13 @@ export function ProgressRing({ ratio, size = 44, stroke = 4, children }: { ratio
           fill="none"
           strokeLinecap="round"
           strokeDasharray={circumference}
-          style={{ strokeDashoffset: offset, filter: "drop-shadow(0 0 4px rgba(166,224,90,0.55))" }}
+          filter={ratio > 0 ? `url(#${glowId})` : undefined}
+          style={{ strokeDashoffset: offset }}
         />
         <defs>
+          <filter id={glowId} filterUnits="userSpaceOnUse" x={-stroke * 3} y={-stroke * 3} width={size + stroke * 6} height={size + stroke * 6}>
+            <feDropShadow dx="0" dy="0" stdDeviation="2" floodColor="#a6e05a" floodOpacity="0.55" />
+          </filter>
           <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#c8f26b" />
             <stop offset="1" stopColor="#6fbf3a" />
