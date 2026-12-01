@@ -1,7 +1,7 @@
 # 0004 - Livraison portable, sans outil de suivi
 
 - Date : 2026-12-01
-- Statut : validée par le client
+- Statut : livraison portable remplacée par 0008 ; absence d'outil de suivi toujours valable
 - Ticket : aucun
 
 ## Contexte

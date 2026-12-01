@@ -29,6 +29,8 @@
       "allow": [{ "url": "https://duffus.fr/*" }, { "url": "https://www.dofuspourlesnoobs.com/*" }]
     },
     "clipboard-manager:allow-write-text",
+    "updater:default",
+    "process:allow-restart",
     {
       "identifier": "http:default",
       "allow": [{ "url": "http://127.0.0.1:8000/*" }]

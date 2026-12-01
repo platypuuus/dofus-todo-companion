@@ -12,6 +12,7 @@ import { SeriesView } from "../ui/SeriesView.tsx";
 import { SettingsScreen } from "../ui/SettingsScreen.tsx";
 import { TitleBar } from "../ui/TitleBar.tsx";
 import { TodoPanel } from "../ui/TodoPanel.tsx";
+import { UpdateBanner } from "../ui/UpdateBanner.tsx";
 import { getStore, useAppState } from "./store.ts";
 import { toggleMini, toggleOnTop } from "./window-mode.ts";
 
@@ -108,6 +109,7 @@ export function App() {
               </motion.main>
             </AnimatePresence>
             <QuestSheet />
+            <UpdateBanner />
           </>
         )}
         <BurstLayer enabled={animations} />

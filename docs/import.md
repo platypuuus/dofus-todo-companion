@@ -76,4 +76,4 @@ npm run sources:check
 npm run app:build
 ```
 
-L'exécutable portable est produit dans `src-tauri/target/release/dofus-todo-companion.exe`.
+L'exécutable de test est produit dans `src-tauri/target/release/dofus-todo-companion.exe`. Pour livrer le nouveau catalogue à l'amie, publier une version : `docs/release.md`.

@@ -1,6 +1,6 @@
 # Recette sur le PC de l'amie
 
-À faire avec l'exécutable `dofus-todo-companion.exe`, avec `dofus-price-captor` lancé.
+À faire avec l'installeur `dofus-todo-companion_<version>_x64-setup.exe` des Releases GitHub, avec `dofus-price-captor` lancé.
 
 ## Préalables
 
@@ -9,7 +9,8 @@
 
 ## Démarrage
 
-- [ ] L'exécutable se lance sans installation.
+- [ ] L'installeur s'exécute sans droits administrateur et l'application démarre.
+- [ ] Quand une version plus récente est publiée, le bandeau « Nouvelle version disponible » apparaît au lancement. « Installer » met à jour l'application et la relance, et la progression est conservée.
 - [ ] Le catalogue se charge : version du jeu visible dans Réglages › Catalogue.
 - [ ] Un profil « Mon personnage » est créé au premier lancement.
 

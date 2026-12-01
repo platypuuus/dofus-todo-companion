@@ -44,7 +44,7 @@ Exemple refusé : une liste de valeurs du domaine inventée et présentée comme
 - Phase 2 : questions au client (8 maximum, en un seul message, chacune avec une hypothèse par défaut validable d'un mot), puis plan sans code (`/harness:kickoff`).
 - Phase 3 : un ticket à la fois. Après chaque ticket : vérifications, corrections, commit, puis arrêt pour validation (`/harness:checkpoint`).
 - Ne jamais passer à la phase suivante sans validation écrite du client.
-- Vérifications : `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build` ; exécutable : `npm run app:build`.
+- Vérifications : `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build` ; exécutable : `npm run app:build` ; publication d'une version : `npm run release -- <x.y.z>`.
 - Aucune dépendance payante, aucun service externe nécessitant une clé d'API sans accord du client.
 <!-- harness:end method -->
 
@@ -96,7 +96,7 @@ Exemple refusé : une liste de valeurs du domaine inventée et présentée comme
 ### Sources et réseau
 
 - Sources du domaine autorisées et constats initiaux : `docs/sources.md`. Toute valeur du domaine en provient ou d'une lecture réelle, sinon « à définir avec le client ».
-- Appels réseau uniquement dans le script d'import lancé à la main (DofusDB et ses images, page Nowel de dofuspourlesnoobs.com et son image, lecture de duffus.fr dans Chrome et vignettes de ses guides). En fonctionnement, l'application n'appelle que `127.0.0.1:8000` ; les liens Duffus et dofuspourlesnoobs s'ouvrent dans le navigateur du système.
+- Appels réseau uniquement dans le script d'import lancé à la main (DofusDB et ses images, page Nowel de dofuspourlesnoobs.com et son image, lecture de duffus.fr dans Chrome et vignettes de ses guides). En fonctionnement, l'application n'appelle que `127.0.0.1:8000`, plus la vérification de mise à jour sur les Releases GitHub de `platypuuus/dofus-todo-companion` au lancement (décision 0008) ; les liens Duffus et dofuspourlesnoobs s'ouvrent dans le navigateur du système.
 - Procédure d'import : `docs/import.md`.
 - Icônes et cartes téléchargées une fois et versionnées avec la version du jeu.
 - Aucune action dans le jeu, aucune modification du client de jeu, aucune lecture de la mémoire du processus.
