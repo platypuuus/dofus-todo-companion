@@ -16,3 +16,8 @@ coverage/
 # Logs
 *.log
 *.local
+
+# Import
+data/raw/
+src-tauri/target/
+src-tauri/gen/

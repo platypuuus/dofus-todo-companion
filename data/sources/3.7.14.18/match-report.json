@@ -1,0 +1,292 @@
+{
+  "report": {
+    "duffusSlugs": {
+      "total": 633,
+      "matched": 627,
+      "ambiguous": 0,
+      "missing": 6
+    },
+    "labels": {
+      "total": 520,
+      "matched": 496,
+      "ambiguous": 2,
+      "missing": 22
+    },
+    "dofusDbSlugCollisions": [
+      {
+        "slug": "joyeux-nowel",
+        "questIds": [
+          495,
+          496,
+          497,
+          498,
+          499,
+          500,
+          501,
+          502,
+          503,
+          504,
+          505,
+          506,
+          507,
+          508,
+          509,
+          510,
+          511,
+          512,
+          513,
+          514,
+          515,
+          516,
+          517,
+          518,
+          519,
+          520,
+          521,
+          522,
+          523,
+          882,
+          883,
+          884,
+          885,
+          886
+        ]
+      },
+      {
+        "slug": "laisse-pas-trainer-tes-fils",
+        "questIds": [
+          526,
+          527
+        ]
+      },
+      {
+        "slug": "devotion-a-sadida",
+        "questIds": [
+          772,
+          775
+        ]
+      },
+      {
+        "slug": "preparatifs-de-nowel",
+        "questIds": [
+          881,
+          887,
+          888
+        ]
+      }
+    ],
+    "achievementSeries": 259
+  },
+  "unmatched": [
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost II",
+      "label": "Lancez 'Mission Solution' et avancez jusqu'au drop des Blérices",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost II",
+      "label": "Lancez 'Un ami qui ne vous veut pas que du bien' et faites une première fois le donjon.",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost III",
+      "label": "Lancez 'Les derniers rescapés'",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost III",
+      "label": "Lancez 'La vie de château'",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost III",
+      "label": "Lancez 'Guerre froide'.",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost III",
+      "label": "Lancez 'Chaud et Froid' et avancez jusqu'à l'étape du donjon Nileza.",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost III",
+      "label": "Avancez 'Chaud et Froid' jusqu'aux donjons.",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost III",
+      "label": "Avancez 'Les derniers rescapés' jusqu'à la quête suivante.",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost III",
+      "label": "Lancez 'Le givre des révélations' et avancez jusqu'au donjon du Comte.",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-des-glaces",
+      "chapter": "Frigost III",
+      "label": "Avancez 'Les derniers rescapés' jusqu'à la quête suivante.",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-argente",
+      "chapter": "Quêtes d'Astrub",
+      "label": "Quête de classe",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-cawotte",
+      "chapter": "Astrub",
+      "label": "Quête de classe",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-emeraude",
+      "chapter": "Astrub",
+      "label": "Quête de classe",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-pourpre",
+      "chapter": "Astrub",
+      "label": "Quête de classe",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dorigami",
+      "chapter": "Astrub",
+      "label": "Quête de classe",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-turquoise",
+      "chapter": "Astrub",
+      "label": "Quête de classe",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-tachete",
+      "chapter": "Astrub",
+      "label": "Quête de classe",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-ivoire",
+      "chapter": "Astrub",
+      "label": "Quête de classe",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:dofus-ebene",
+      "chapter": "Astrub",
+      "label": "Quête de classe",
+      "reason": "nom absent de DofusDB",
+      "url": null
+    },
+    {
+      "seriesId": "duffus:saison-emeraude",
+      "chapter": "Auspices d'Aerafal",
+      "label": "Premier auspice d'Aerafal",
+      "reason": "slug absent de DofusDB",
+      "url": "https://duffus.fr/quete/premier-auspice-daerafal"
+    },
+    {
+      "seriesId": "duffus:saison-emeraude",
+      "chapter": "Auspices d'Aerafal",
+      "label": "Deuxième auspice d'Aerafal",
+      "reason": "slug absent de DofusDB",
+      "url": "https://duffus.fr/quete/deuxieme-auspice-daerafal"
+    },
+    {
+      "seriesId": "duffus:saison-emeraude",
+      "chapter": "Auspices d'Aerafal",
+      "label": "Troisième auspice d'Aerafal",
+      "reason": "slug absent de DofusDB",
+      "url": "https://duffus.fr/quete/troisieme-auspice-daerafal"
+    },
+    {
+      "seriesId": "duffus:saison-emeraude",
+      "chapter": "Auspices d'Aerafal",
+      "label": "Quatrième auspice d'Aerafal",
+      "reason": "slug absent de DofusDB",
+      "url": "https://duffus.fr/quete/quatrieme-auspice-daerafal"
+    },
+    {
+      "seriesId": "duffus:saison-emeraude",
+      "chapter": "Auspices d'Aerafal",
+      "label": "Cinquième auspice d'Aerafal",
+      "reason": "slug absent de DofusDB",
+      "url": "https://duffus.fr/quete/cinquieme-auspice-daerafal"
+    },
+    {
+      "seriesId": "duffus:saison-emeraude",
+      "chapter": "Auspices d'Aerafal",
+      "label": "Sixième auspice d'Aerafal",
+      "reason": "slug absent de DofusDB",
+      "url": "https://duffus.fr/quete/sixieme-auspice-daerafal"
+    },
+    {
+      "seriesId": "nowel:ile-de-nowel",
+      "chapter": "Les quêtes d'accès aux grottes des Grincheux",
+      "label": "Copains comme cochon",
+      "reason": "nom absent de DofusDB",
+      "url": "https://www.dofuspourlesnoobs.com/copains-comme-cochons.html"
+    },
+    {
+      "seriesId": "nowel:ile-de-nowel",
+      "chapter": "La série de quête de Groocse",
+      "label": "Des chants de Nowel",
+      "reason": "nom absent de DofusDB",
+      "url": "https://www.dofuspourlesnoobs.com/des-chants-de-nowel.html"
+    },
+    {
+      "seriesId": "nowel:ile-de-nowel",
+      "chapter": "Les quêtes d'obtention des étoiles de Nowel",
+      "label": "Donjon de Nowel",
+      "reason": "nom absent de DofusDB",
+      "url": "https://www.dofuspourlesnoobs.com/donjon-de-nowel.html"
+    },
+    {
+      "seriesId": "nowel:ile-de-nowel",
+      "chapter": "Les quêtes d'obtention des étoiles de Nowel",
+      "label": "Préparatifs de Nowel",
+      "reason": "homonymes DofusDB",
+      "url": "https://www.dofuspourlesnoobs.com/preacuteparatifs-de-nowel.html"
+    },
+    {
+      "seriesId": "nowel:ile-de-nowel",
+      "chapter": "Quêtes diverses",
+      "label": "Joyeux Nowel",
+      "reason": "homonymes DofusDB",
+      "url": "https://www.dofuspourlesnoobs.com/joyeux-nowel.html"
+    }
+  ]
+}

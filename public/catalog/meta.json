@@ -1,0 +1,29 @@
+{
+  "gameVersion": "3.7.14.18",
+  "builtAt": "2026-12-01T18:45:32.384Z",
+  "sources": [
+    {
+      "name": "DofusDB",
+      "url": "https://api.dofusdb.fr",
+      "readAt": null
+    },
+    {
+      "name": "Duffus",
+      "url": "https://duffus.fr/guides",
+      "readAt": "2026-12-01"
+    },
+    {
+      "name": "dofuspourlesnoobs.com",
+      "url": "https://www.dofuspourlesnoobs.com/icircle-de-nowel.html",
+      "readAt": "2026-12-01T18:43:34.913Z"
+    }
+  ],
+  "counts": {
+    "quests": 1984,
+    "steps": 2233,
+    "objectives": 15591,
+    "series": 334,
+    "maps": 3029,
+    "unmatched": 30
+  }
+}
