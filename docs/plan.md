@@ -194,7 +194,7 @@ Pour le profil sélectionné et ses séries suivies :
 15. T15 – Visuel et animations : fond, socle et halo, particules, ressorts, envol des étapes, bouton de coupure. Tests de la coupure des animations et de `prefers-reduced-motion`, puis `build`.
 16. T16 – Livraison : `tauri build` produit l'exécutable portable. La recette sur le PC de l'amie suit une check-list écrite dans `docs/`, qui inclut un appel à `127.0.0.1:8000`.
 
-17. T17 – Mise à jour automatique (décision 0008) : installeur NSIS, plugin updater, bandeau de mise à jour, script `npm run release`, procédure `docs/release.md`.
+17. T17 – Mise à jour automatique (décision 0008) : installeur NSIS, plugin updater, bandeau de mise à jour, script `npm run release`, procédure `docs/release.md`. Validé par le client le 2026-12-01 (« je valide »).
 
 Chaque ticket se termine par un `/harness:checkpoint` et un arrêt pour validation.
 
