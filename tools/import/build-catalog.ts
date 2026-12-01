@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { buildCatalog, type NowelSource, type RawData } from "./lib/build.ts";
 import { parseDuffusGuides } from "./lib/parse-duffus.ts";
+import { parseSeriesIcons } from "./lib/parse-series-icons.ts";
 import { catalogDir, latestRawVersion, rawDir, sourcesDir } from "./paths.ts";
 
 async function readJson<T>(path: string): Promise<T> {
@@ -32,6 +33,8 @@ async function main() {
   const duffusPath = join(sources, "duffus-guides.txt");
   const nowelPath = join(sources, "nowel.json");
   const duffus = existsSync(duffusPath) ? parseDuffusGuides(await readFile(duffusPath, "utf8")) : null;
+  const seriesIconsPath = join(sources, "series-icons.txt");
+  const seriesIcons = existsSync(seriesIconsPath) ? parseSeriesIcons(await readFile(seriesIconsPath, "utf8")) : null;
   const nowel = existsSync(nowelPath) ? await readJson<NowelSource>(nowelPath) : null;
   if (!duffus) console.warn("Duffus reading missing, guide series skipped");
   if (!nowel) console.warn("Nowel reading missing, Nowel series skipped");
@@ -42,6 +45,7 @@ async function main() {
     nowel,
     builtAt: new Date().toISOString(),
     mapImage: (mapId) => `maps/${mapId}.webp`,
+    seriesIcons,
   });
 
   const out = catalogDir();

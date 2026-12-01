@@ -13,6 +13,7 @@ import type {
 import { duffusSlugFromDofusDbSlug, normalizeName } from "./normalize.ts";
 import type { DuffusReading } from "./parse-duffus.ts";
 import type { NowelReading } from "./parse-nowel.ts";
+import type { SeriesIconSource } from "./parse-series-icons.ts";
 
 type I18n = { fr?: string } | undefined;
 
@@ -67,6 +68,7 @@ export type BuildInput = {
   nowel: NowelSource | null;
   builtAt: string;
   mapImage: (mapId: number) => string | null;
+  seriesIcons?: Map<string, SeriesIconSource> | null;
 };
 
 export type MatchReport = {
@@ -318,7 +320,8 @@ export function buildCatalog(input: BuildInput): { catalog: Catalog; report: Mat
         name: guide.title,
         sourceUrl: `https://duffus.fr/guide/${guide.slug}`,
         dofusItemId,
-        iconUrl: null,
+        icon: null,
+        iconSource: null,
         parentLabel: "Guides Duffus",
         chapters,
       });
@@ -353,7 +356,8 @@ export function buildCatalog(input: BuildInput): { catalog: Catalog; report: Mat
       name: input.nowel.title,
       sourceUrl: input.nowel.url,
       dofusItemId: null,
-      iconUrl: null,
+      icon: null,
+      iconSource: null,
       parentLabel: "dofuspourlesnoobs.com",
       chapters,
     });
@@ -369,7 +373,8 @@ export function buildCatalog(input: BuildInput): { catalog: Catalog; report: Mat
       name: fr(category.name),
       sourceUrl: null,
       dofusItemId: null,
-      iconUrl: null,
+      icon: null,
+      iconSource: null,
       parentLabel: "Catégories DofusDB",
       chapters: [{ title: fr(category.name), group: null, entries: questIds.map((questId) => ({ questId })) }],
     });
@@ -403,10 +408,19 @@ export function buildCatalog(input: BuildInput): { catalog: Catalog; report: Mat
       name: fr(achievement.name),
       sourceUrl: null,
       dofusItemId: null,
-      iconUrl: achievement.iconId ? `${DOFUSDB}/img/achievements/${achievement.iconId}.png` : null,
+      icon: achievement.iconId ? `series/achievement-${achievement.iconId}.webp` : null,
+      iconSource: achievement.iconId ? `${DOFUSDB}/img/achievements/${achievement.iconId}.png` : null,
       parentLabel: categoryPath(achievement.categoryId) || "Succès",
       chapters: [{ title: fr(achievement.name), group: null, entries: questIds.map((questId) => ({ questId })) }],
     });
+  }
+
+  for (const entry of series) {
+    if (entry.dofusItemId !== null) continue;
+    const source = input.seriesIcons?.get(entry.id);
+    if (!source) continue;
+    entry.icon = `series/${entry.id.replace(/[^a-z0-9-]/gi, "-")}.webp`;
+    entry.iconSource = source.url;
   }
 
   const maps: CatalogMap[] = [...usedMaps]

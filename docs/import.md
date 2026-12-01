@@ -33,6 +33,15 @@ n:<libellé d'une entrée sans page /quete/>
 
 Ne jamais cliquer les cases à cocher ni le bouton « Tout décocher » des guides.
 
+4. Sur `https://duffus.fr/guides`, relever l'URL de la vignette (`img` de la carte `/guide/<slug>`) des guides qui n'ont pas de Dofus. Les écrire dans `data/sources/<version>/series-icons.txt`, avec l'image de la page Nowel (`img` d'attribut `alt` « quête de nowel ») :
+
+```
+#READ <date>
+<id de série>|<URL de l'image>|<page où l'image a été relevée>
+```
+
+Les identifiants de série sont `duffus:<slug>` et `nowel:ile-de-nowel`. Une série qui a un Dofus garde l'icône DofusDB de son Dofus.
+
 ## 3. Île de Nowel
 
 ```
@@ -55,6 +64,7 @@ npm run sources:check
 - `import:assets` :
   - télécharge une seule fois les miniatures de cartes, en WebP de 320 px de large ;
   - télécharge les icônes des Dofus des séries ;
+  - télécharge les icônes de `series-icons.txt` et celles des succès DofusDB (`https://api.dofusdb.fr/img/achievements/<iconId>.png`), en WebP de 128 px au plus, dans `public/catalog/series/` ;
   - range le tout dans `public/catalog/`.
 - `sources:check` :
   - régénère `docs/sources-check.md` ;

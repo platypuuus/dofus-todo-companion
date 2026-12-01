@@ -50,7 +50,8 @@ export function customSeriesAsCatalog(custom: CustomSeries): CatalogSeries {
     name: custom.name,
     sourceUrl: null,
     dofusItemId: null,
-    iconUrl: null,
+    icon: null,
+    iconSource: null,
     parentLabel: "Séries personnelles",
     chapters: [{ title: custom.name, group: null, entries: custom.questIds.map((questId) => ({ questId })) }],
   };

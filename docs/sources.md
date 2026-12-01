@@ -35,6 +35,14 @@ Constats initiaux du 2026-12-01, revérifiés le même jour par le ticket T1 (`d
 - Lue le 2026-12-01 :
   - intitulés de sections et listes de noms de quêtes avec des liens vers des pages dédiées ;
   - bandeau « Zone ouverte, jusqu'au 06 janvier 2026 » : la page décrit l'édition précédente.
+- Icône de la série : image `8166139.png` de la page (attribut `alt` « quête de nowel »), validée par le client le 2026-12-01.
+
+## Icônes des séries
+
+- Validées par le client le 2026-12-01, relevé dans `data/sources/<version>/series-icons.txt`.
+- Guides Duffus sans Dofus (Prologue - La Source, Alignement Bonta, Halouine, Saison Émeraude) : vignette de la carte du guide sur `https://duffus.fr/guides`.
+- Séries de succès : icône DofusDB du succès, `https://api.dofusdb.fr/img/achievements/<iconId>.png`.
+- Catégories de quêtes DofusDB : aucune icône trouvée, pastille neutre.
 
 ## dofusdude/dofus3-main
 

@@ -88,7 +88,7 @@ function SeriesCard({ series }: { series: CatalogSeries }) {
   const followed = data.followed.some((entry) => entry.seriesId === series.id);
   const questIds = index.seriesQuestIds.get(series.id) ?? series.chapters.flatMap((chapter) => chapter.entries.flatMap((entry) => ("questId" in entry ? [entry.questId] : [])));
   const progress = seriesProgress(data, questIds);
-  const icon = dofusIcon(index, series) ?? series.iconUrl;
+  const icon = dofusIcon(index, series);
   return (
     <motion.div layout className={`catalog-card${followed ? " followed" : ""}`} whileHover={{ y: -2 }}>
       <ProgressRing ratio={progress.ratio} size={42} stroke={4}>

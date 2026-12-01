@@ -28,11 +28,11 @@
   "items": [],
   "categories": [{ "id": 900, "name": "moc_Category1", "order": 0 }],
   "series": [
-    { "id": "moc_series_1", "kind": "duffus_guide", "name": "moc_Series1", "sourceUrl": null, "dofusItemId": null, "iconUrl": null, "parentLabel": "moc_Guides", "chapters": [
+    { "id": "moc_series_1", "kind": "duffus_guide", "name": "moc_Series1", "sourceUrl": null, "dofusItemId": null, "icon": null, "iconSource": null, "parentLabel": "moc_Guides", "chapters": [
       { "title": "moc_Chapter1", "group": "moc_Group1", "entries": [{ "questId": 900001 }, { "questId": 900002 }] },
       { "title": "moc_Chapter2", "group": "moc_Group1", "entries": [{ "label": "moc_UnmatchedLabel", "url": null }, { "questId": 900003 }] }
     ] },
-    { "id": "moc_series_2", "kind": "dofusdb_category", "name": "moc_Series2", "sourceUrl": null, "dofusItemId": null, "iconUrl": null, "parentLabel": "moc_Categories", "chapters": [
+    { "id": "moc_series_2", "kind": "dofusdb_category", "name": "moc_Series2", "sourceUrl": null, "dofusItemId": null, "icon": null, "iconSource": null, "parentLabel": "moc_Categories", "chapters": [
       { "title": "moc_Series2", "group": null, "entries": [{ "questId": 900004 }, { "questId": 900002 }] }
     ] }
   ],

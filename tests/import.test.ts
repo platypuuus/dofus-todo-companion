@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCatalog, markerIds, renderObjectiveText, type RawData } from "../tools/import/lib/build.ts";
 import { duffusSlugFromName, normalizeName } from "../tools/import/lib/normalize.ts";
+import { parseSeriesIcons } from "../tools/import/lib/parse-series-icons.ts";
 import { parseDuffusGuides } from "../tools/import/lib/parse-duffus.ts";
 import { parseNowelPage } from "../tools/import/lib/parse-nowel.ts";
 import { readFixture } from "./helpers.ts";
@@ -56,6 +57,18 @@ describe("catalog build", () => {
     nowel: { ...parseNowelPage(readFixture("moc_nowel.html")), url: "https://www.dofuspourlesnoobs.com/moc.html", readAt: "2026-01-01" },
     builtAt: "2026-01-01",
     mapImage: (id) => `maps/${id}.webp`,
+    seriesIcons: parseSeriesIcons(
+      ["#READ 2026-01-01", "duffus:moc-guide|https://moc.test/moc_guide.png|https://moc.test", "nowel:ile-de-nowel|https://moc.test/moc_nowel.png|https://moc.test"].join("\n"),
+    ),
+  });
+
+  it("attaches local series icons without replacing a Dofus icon", () => {
+    expect(catalog.series.find((series) => series.id === "duffus:moc-guide")).toMatchObject({ icon: null, iconSource: null });
+    expect(catalog.series.find((series) => series.kind === "nowel_page")).toMatchObject({
+      icon: "series/nowel-ile-de-nowel.webp",
+      iconSource: "https://moc.test/moc_nowel.png",
+    });
+    expect(catalog.series.find((series) => series.kind === "dofusdb_category")?.icon).toBeNull();
   });
 
   it("keeps quests, steps and rendered objectives", () => {
@@ -82,5 +95,6 @@ describe("catalog build", () => {
     expect(achievement.parentLabel).toBe("moc_AchievementParent › moc_AchievementChild");
     expect(achievement.chapters[0].entries).toEqual([{ questId: 700002 }]);
     expect(report.achievementSeries).toBe(1);
+    expect(achievement.icon).toBe("series/achievement-1.webp");
   });
 });

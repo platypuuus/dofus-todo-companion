@@ -55,7 +55,8 @@ export type CatalogSeries = {
   name: string;
   sourceUrl: string | null;
   dofusItemId: number | null;
-  iconUrl: string | null;
+  icon: string | null;
+  iconSource: string | null;
   parentLabel: string | null;
   chapters: SeriesChapter[];
 };

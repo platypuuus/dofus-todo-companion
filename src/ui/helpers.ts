@@ -68,8 +68,11 @@ export function mapImage(map: CatalogMap | null): string | null {
 
 export function dofusIcon(index: CatalogIndex, series: CatalogSeries | null): string | null {
   if (!series) return null;
-  if (series.dofusItemId !== null) return catalogAsset(index.items.get(series.dofusItemId)?.icon ?? null);
-  return null;
+  if (series.dofusItemId !== null) {
+    const icon = catalogAsset(index.items.get(series.dofusItemId)?.icon ?? null);
+    if (icon) return icon;
+  }
+  return catalogAsset(series.icon);
 }
 
 export function seriesKindLabel(series: CatalogSeries): string {

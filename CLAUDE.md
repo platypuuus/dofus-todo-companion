@@ -96,7 +96,7 @@ Exemple refusé : une liste de valeurs du domaine inventée et présentée comme
 ### Sources et réseau
 
 - Sources du domaine autorisées et constats initiaux : `docs/sources.md`. Toute valeur du domaine en provient ou d'une lecture réelle, sinon « à définir avec le client ».
-- Appels réseau uniquement dans le script d'import lancé à la main (DofusDB et ses images, page Nowel de dofuspourlesnoobs.com, lecture de duffus.fr dans Chrome). En fonctionnement, l'application n'appelle que `127.0.0.1:8000` ; les liens Duffus et dofuspourlesnoobs s'ouvrent dans le navigateur du système.
+- Appels réseau uniquement dans le script d'import lancé à la main (DofusDB et ses images, page Nowel de dofuspourlesnoobs.com et son image, lecture de duffus.fr dans Chrome et vignettes de ses guides). En fonctionnement, l'application n'appelle que `127.0.0.1:8000` ; les liens Duffus et dofuspourlesnoobs s'ouvrent dans le navigateur du système.
 - Procédure d'import : `docs/import.md`.
 - Icônes et cartes téléchargées une fois et versionnées avec la version du jeu.
 - Aucune action dans le jeu, aucune modification du client de jeu, aucune lecture de la mémoire du processus.

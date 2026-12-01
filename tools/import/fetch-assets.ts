@@ -40,6 +40,17 @@ async function main() {
     const iconId = item.icon.replace(/^items\//, "").replace(/\.png$/, "");
     jobs.push({ url: `${DOFUSDB}/img/items/${iconId}.png`, target: join(out, item.icon), transform: async (input) => input });
   }
+  const seriesIcons = new Map<string, string>();
+  for (const series of catalog.series) {
+    if (series.icon && series.iconSource) seriesIcons.set(series.icon, series.iconSource);
+  }
+  for (const [icon, url] of seriesIcons) {
+    jobs.push({
+      url,
+      target: join(out, icon),
+      transform: (input) => sharp(input).resize({ width: 128, height: 128, fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer(),
+    });
+  }
   const pending = jobs.filter((job) => !existsSync(job.target));
   console.log(`${jobs.length} assets, ${pending.length} to download`);
   const missing: string[] = [];

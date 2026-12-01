@@ -1,0 +1,6 @@
+#READ 2026-12-01
+duffus:prologue-la-source|https://nprujxwstlfevahfnytz.supabase.co/storage/v1/object/public/quest-assets/guides/prologue-la-source/1793727523628-Tiama1.png|https://duffus.fr/guides
+duffus:alignement-bonta|https://nprujxwstlfevahfnytz.supabase.co/storage/v1/object/public/quest-assets/guides/alignement-bonta/1772788033326-ali-icon%20copie.png|https://duffus.fr/guides
+duffus:halouine|https://nprujxwstlfevahfnytz.supabase.co/storage/v1/object/public/quest-assets/guides/halouine/1769715788054-hal.png|https://duffus.fr/guides
+duffus:saison-emeraude|https://nprujxwstlfevahfnytz.supabase.co/storage/v1/object/public/quest-assets/guides/saison-emeraude/1771671293300-jeton_em.png|https://duffus.fr/guides
+nowel:ile-de-nowel|https://www.dofuspourlesnoobs.com/uploads/1/3/0/1/13010384/8166139.png|https://www.dofuspourlesnoobs.com/icircle-de-nowel.html
