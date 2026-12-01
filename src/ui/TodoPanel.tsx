@@ -153,10 +153,15 @@ function TodoCard({ item, rank, index }: { item: TodoItem; rank: number | null; 
             {item.sharedCount} séries
           </span>
         ) : null}
-        {item.unverified.length > 0 ? (
-          <span className="chip warn" title={`Non vérifié par l'application : ${item.unverified.join(", ")}`}>
+        {item.unverifiedLevel !== null ? (
+          <span className="chip warn" title="Niveau du personnage non renseigné dans Réglages">
             <WarnIcon />
-            {item.unverified.join(", ")}
+            niv. {item.unverifiedLevel} ?
+          </span>
+        ) : null}
+        {item.unverifiedTerms.length > 0 ? (
+          <span className="chip" title={`Conditions non vérifiées par l'application : ${item.unverifiedTerms.join(", ")}`}>
+            +{item.unverifiedTerms.length} condition{item.unverifiedTerms.length > 1 ? "s" : ""}
           </span>
         ) : null}
       </div>

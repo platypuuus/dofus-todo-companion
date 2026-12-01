@@ -135,8 +135,25 @@ export function evaluateCriterion(input: string, context: CriterionContext): Cri
   return evaluateNode(node, context);
 }
 
-export function describeTerm(term: string): string {
-  const level = term.match(/^PL>(\d+)$/);
-  if (level) return `niveau ${Number(level[1]) + 1}`;
-  return `condition ${term}`;
+export function levelFromTerm(term: string): number | null {
+  const match = term.match(/^PL([>=])(\d+)$/);
+  if (!match) return null;
+  return match[1] === ">" ? Number(match[2]) + 1 : Number(match[2]);
+}
+
+export type UnverifiedConditions = { level: number | null; terms: string[] };
+
+export function splitUnverified(reasons: CriterionReason[], levelMin: number | null): UnverifiedConditions {
+  let level = levelMin !== null && levelMin > 1 ? levelMin : null;
+  const terms: string[] = [];
+  for (const reason of reasons) {
+    if (reason.kind !== "unknown") continue;
+    const required = levelFromTerm(reason.term);
+    if (required !== null) {
+      level = level === null ? required : Math.max(level, required);
+    } else if (!terms.includes(reason.term)) {
+      terms.push(reason.term);
+    }
+  }
+  return { level, terms };
 }

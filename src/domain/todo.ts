@@ -1,6 +1,6 @@
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { stepSubAreaId } from "../catalog/catalog-index.ts";
-import { describeTerm, evaluateCriterion, type CriterionReason } from "./criterion.ts";
+import { evaluateCriterion, splitUnverified, type CriterionReason } from "./criterion.ts";
 import { isQuestDone, isQuestStarted, nextStepId, resolveSeriesQuestIds } from "./progress.ts";
 import type { ProfileData } from "./user-types.ts";
 
@@ -21,7 +21,8 @@ export type TodoItem = {
   ready: boolean;
   started: boolean;
   blockReasons: BlockReason[];
-  unverified: string[];
+  unverifiedLevel: number | null;
+  unverifiedTerms: string[];
 };
 
 export type TodoFilters = { seriesId: string | null; subAreaId: number | null; includeBlocked: boolean };
@@ -61,14 +62,13 @@ export function computeTodo({ index, data, level, lastStepId }: TodoInput): Todo
       const step = index.steps.get(stepId);
       const started = isQuestStarted(data, quest);
       const blockReasons: BlockReason[] = [];
-      const unverified: string[] = [];
+      let unverifiedLevel: number | null = null;
+      let unverifiedTerms: string[] = [];
       if (!started) {
         for (const prerequisite of quest.prerequisiteQuestIds) {
           if (!isQuestDone(data, prerequisite)) blockReasons.push({ kind: "prerequisite", questId: prerequisite, name: questName(index, prerequisite) });
         }
-        if (level === null) {
-          if (quest.levelMin > 1) unverified.push(`niveau ${quest.levelMin}`);
-        } else if (level < quest.levelMin) {
+        if (level !== null && level < quest.levelMin) {
           blockReasons.push({ kind: "level", required: `${quest.levelMin}` });
         }
         const criterion = evaluateCriterion(quest.criterion, {
@@ -85,10 +85,14 @@ export function computeTodo({ index, data, level, lastStepId }: TodoInput): Todo
             if (!blockReasons.some((existingReason) => existingReason.kind === "level")) {
               blockReasons.push({ kind: "level", required: reason.required });
             }
-          } else if (reason.kind === "unknown") {
-            unverified.push(describeTerm(reason.term));
           }
         }
+        const unverified = splitUnverified(
+          criterion.reasons.filter((reason) => reason.kind === "unknown"),
+          level === null ? quest.levelMin : null,
+        );
+        unverifiedLevel = unverified.level;
+        unverifiedTerms = unverified.terms;
       }
       const subAreaId = step ? stepSubAreaId(index, step) : null;
       const optimal = step?.optimalLevel ?? quest.levelMin;
@@ -105,7 +109,8 @@ export function computeTodo({ index, data, level, lastStepId }: TodoInput): Todo
         ready: blockReasons.length === 0,
         started,
         blockReasons,
-        unverified,
+        unverifiedLevel,
+        unverifiedTerms,
       });
     });
   });

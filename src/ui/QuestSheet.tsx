@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { getStore, useAppState } from "../app/store.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import type { CatalogQuest } from "../catalog/types.ts";
-import { evaluateCriterion } from "../domain/criterion.ts";
+import { evaluateCriterion, splitUnverified } from "../domain/criterion.ts";
 import { isQuestDone, isStepDone, questProgress, resolveSeries } from "../domain/progress.ts";
 import { noteKey, type ProfileData } from "../domain/user-types.ts";
 import { CoordsChip, ExternalButton } from "./common.tsx";
@@ -55,6 +55,7 @@ function SheetContent({ quest, index, data }: { quest: CatalogQuest; index: Cata
     isQuestDone: (id) => isQuestDone(data, id),
     questName: (id) => index.quests.get(id)?.name ?? `#${id}`,
   });
+  const unverified = splitUnverified(criterion.reasons, level === null ? quest.levelMin : null);
   const source = data.questStates.get(quest.id)?.source;
   const note = data.notes.get(noteKey("quest", quest.id))?.text ?? "";
   return (
@@ -90,7 +91,7 @@ function SheetContent({ quest, index, data }: { quest: CatalogQuest; index: Cata
         ) : null}
       </div>
       <div className="sheet-body">
-        {criterion.state !== "ok" || quest.prerequisiteQuestIds.length > 0 ? (
+        {criterion.state !== "ok" || unverified.level !== null || quest.prerequisiteQuestIds.length > 0 ? (
           <>
             <div className="eyebrow section-title" style={{ marginTop: 0 }}>Conditions</div>
             {quest.prerequisiteQuestIds.map((id) => (
@@ -101,13 +102,28 @@ function SheetContent({ quest, index, data }: { quest: CatalogQuest; index: Cata
                 <span>Prérequis : {index.quests.get(id)?.name ?? `#${id}`}</span>
               </button>
             ))}
-            {criterion.reasons
-              .filter((reason) => reason.kind !== "quest")
-              .map((reason, reasonIndex) => (
-                <div key={reasonIndex} className="small" style={{ color: reason.kind === "unknown" ? "var(--warn)" : "var(--danger)" }}>
-                  {reason.kind === "level" ? `Niveau ${reason.required} requis` : reason.kind === "unknown" ? `Condition non vérifiée par l'application : ${reason.term}` : null}
-                </div>
-              ))}
+            {criterion.state === "blocked"
+              ? criterion.reasons
+                  .filter((reason) => reason.kind === "level")
+                  .map((reason, reasonIndex) => (
+                    <div key={reasonIndex} className="small" style={{ color: "var(--danger)" }}>
+                      Niveau {reason.required} requis
+                    </div>
+                  ))
+              : null}
+            {unverified.level !== null ? (
+              <div className="small" style={{ color: "var(--warn)" }}>
+                Niveau {unverified.level} requis, non vérifié : niveau du personnage absent des Réglages
+              </div>
+            ) : null}
+            {unverified.terms.length > 0 ? (
+              <details className="small muted">
+                <summary>
+                  {unverified.terms.length} autre{unverified.terms.length > 1 ? "s" : ""} condition{unverified.terms.length > 1 ? "s" : ""} non vérifiée{unverified.terms.length > 1 ? "s" : ""} par l'application
+                </summary>
+                <code>{unverified.terms.join(" · ")}</code>
+              </details>
+            ) : null}
           </>
         ) : null}
         {start && (start.map || start.npc) ? (

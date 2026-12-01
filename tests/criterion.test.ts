@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateCriterion, parseCriterion } from "../src/domain/criterion.ts";
+import { splitUnverified, evaluateCriterion, parseCriterion } from "../src/domain/criterion.ts";
 
 const done = new Set([900001]);
 const context = (level: number | null) => ({
@@ -38,5 +38,11 @@ describe("criterion", () => {
 
   it("treats an unknown level as unverified", () => {
     expect(evaluateCriterion("PL>9", context(null)).state).toBe("unknown");
+  });
+
+  it("groups unverified conditions into one level and distinct codes", () => {
+    const result = evaluateCriterion("PL>58&(Ps=1&Pa>18|Ps=2&Pa>18)", context(null));
+    expect(splitUnverified(result.reasons, 55)).toEqual({ level: 59, terms: ["Ps=1", "Pa>18", "Ps=2"] });
+    expect(splitUnverified(result.reasons, 60).level).toBe(60);
   });
 });

@@ -18,7 +18,8 @@ describe("todo", () => {
       [900003, 900104, true],
       [900002, 900103, false],
     ]);
-    expect(items.find((item) => item.questId === 900003)?.unverified).toEqual(["condition Ps=1"]);
+    expect(items.find((item) => item.questId === 900003)?.unverifiedTerms).toEqual(["Ps=1"]);
+    expect(items.find((item) => item.questId === 900003)?.unverifiedLevel).toBeNull();
   });
 
   it("explains why a step is blocked", () => {
