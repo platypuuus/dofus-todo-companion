@@ -218,3 +218,12 @@ Chaque ticket se termine par un `/harness:checkpoint` et un arrêt pour validati
 7. WebView2 doit être présent sur le PC de l'amie, ce qui est le cas par défaut sous Windows 11. À vérifier en T16.
 8. Taille des miniatures de cartes : une seule échelle, cartes référencées uniquement. Le volume sera mesuré en T3.
 9. Le format de `startCriterion` n'est pas documenté. Les conditions évaluables seront listées en T1. Les autres restent affichées brutes comme « critère non évalué ».
+
+## État au 2026-12-01 (mode autonome)
+
+Tickets T1 à T16 développés en une seule passe, sans arrêt intermédiaire, à la demande du client. Hypothèses par défaut appliquées : `docs/decisions/0005-autonomous-defaults.md`.
+
+- T1 : `docs/sources-check.md` (`npm run sources:check`).
+- T2 à T6 : import (`docs/import.md`), catalogue dans `public/catalog/`.
+- T7 à T15 : application dans `src/`, tests dans `tests/`.
+- T16 : exécutable portable produit par `npm run app:build`. Check-list de recette : `docs/recette.md` (à dérouler sur le PC de l'amie).
