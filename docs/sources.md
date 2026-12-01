@@ -27,6 +27,11 @@ Constats du 2026-12-01, fournis par le client. À revérifier avant toute implé
 - `quests.json` fournit les mêmes identifiants de quêtes et d'étapes que DofusDB.
 - Images d'objets, dont les Dofus.
 
+## dofuspourlesnoobs.com — île de Nowel
+
+- Source donnée par le client le 2026-12-01 : https://www.dofuspourlesnoobs.com/icircle-de-nowel.html
+- Lue le 2026-12-01 : intitulés de sections, listes de noms de quêtes avec liens vers des pages dédiées, bandeau « Zone ouverte, jusqu'au 06 janvier 2026 » (édition précédente).
+
 ## API locale dofus-price-captor
 
 - `GET http://127.0.0.1:8000/api/quests` : serveur, personnage actif, `observed_at`, `quests[]` avec `quest_id`, `name`, `level`, `category_id`.
