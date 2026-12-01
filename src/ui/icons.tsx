@@ -126,6 +126,11 @@ export const ArrowDownIcon = () => (
   </Svg>
 );
 
+export const BackIcon = () => (
+  <Svg>
+    <path d="M15 5l-7 7 7 7" />
+  </Svg>
+);
 export function BrandMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 1024 1024" aria-hidden="true">
