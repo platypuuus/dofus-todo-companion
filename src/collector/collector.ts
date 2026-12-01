@@ -1,10 +1,11 @@
 import type { Profile } from "../domain/user-types.ts";
 
-export const COLLECTOR_URL = "http://127.0.0.1:8000/api/quests";
+export const COLLECTOR_URL = "http://127.0.0.1:8000/api/connected-character";
 
 export type CollectorSnapshot = {
   server: string | null;
   character: string | null;
+  level: number | null;
   observedAt: string | null;
   questIds: number[];
 };
@@ -21,6 +22,7 @@ export function parseCollectorResponse(body: unknown): CollectorSnapshot {
   const data = body as {
     server?: { name?: unknown } | string | null;
     character?: unknown;
+    level?: unknown;
     observed_at?: unknown;
     quests?: unknown;
   };
@@ -32,6 +34,7 @@ export function parseCollectorResponse(body: unknown): CollectorSnapshot {
   return {
     server,
     character: typeof data.character === "string" ? data.character : null,
+    level: typeof data.level === "number" && Number.isInteger(data.level) ? data.level : null,
     observedAt: typeof data.observed_at === "string" ? data.observed_at : null,
     questIds: [...new Set(questIds)],
   };

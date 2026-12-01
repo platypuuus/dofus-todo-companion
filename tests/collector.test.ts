@@ -20,9 +20,11 @@ describe("collector", () => {
     expect(snapshot).toEqual({
       server: "moc_Server",
       character: "moc_Character",
+      level: null,
       observedAt: "2026-01-01T00:00:00+00:00",
       questIds: [900001, 900004, 999999],
     });
+    expect(parseCollectorResponse({ ...body, level: 42 }).level).toBe(42);
     expect(() => parseCollectorResponse({})).toThrow();
   });
 

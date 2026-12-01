@@ -50,6 +50,6 @@ Constats initiaux du 2026-12-01, revérifiés le même jour par le ticket T1 (`d
 
 ## API locale dofus-price-captor
 
-- `GET http://127.0.0.1:8000/api/quests` : `server{id,name}`, `character`, `observed_at`, `quests[]` avec `quest_id`, `name`, `level`, `category_id`.
+- `GET http://127.0.0.1:8000/api/connected-character` : dernier personnage sélectionné dans le jeu, enregistré ou non dans `dofus-price-captor` ; `server{id,name}`, `character`, `level`, `connected_at`, `observed_at`, `quests[]` avec `quest_id`, `name`, `level`, `category_id`.
 - Le 2026-12-01, les 267 `quest_id` lus correspondent à l'`id` DofusDB et au même nom.
 - L'API n'envoie pas d'en-tête CORS. L'application l'appelle par le plugin HTTP de Tauri, limité à cette adresse.

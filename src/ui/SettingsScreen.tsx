@@ -62,7 +62,7 @@ export function SettingsScreen() {
               <span className={`dot ${label.tone}`} />
               {label.text}
             </h3>
-            <p className="small muted">Lecture de http://127.0.0.1:8000/api/quests toutes les 30 secondes. Sans réponse, l'application continue sans cocher automatiquement.</p>
+            <p className="small muted">Lecture de http://127.0.0.1:8000/api/connected-character toutes les 30 secondes. Sans réponse, l'application continue sans cocher automatiquement.</p>
             {snapshot ? (
               <p className="small">
                 Personnage actif : <strong>{snapshot.character ?? "?"}</strong> sur <strong>{snapshot.server ?? "?"}</strong> · {snapshot.questIds.length} quêtes terminées

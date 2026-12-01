@@ -322,7 +322,8 @@ export class AppStore {
   async linkCollectorCharacter() {
     const collector = this.state.collector;
     if (collector.kind !== "mismatch" && collector.kind !== "no_character") return;
-    await this.updateProfile({ characterServer: collector.snapshot.server, characterName: collector.snapshot.character });
+    const { server, character, level } = collector.snapshot;
+    await this.updateProfile({ characterServer: server, characterName: character, ...(level !== null ? { characterLevel: level } : {}) });
     await this.syncCollector();
   }
 

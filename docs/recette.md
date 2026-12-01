@@ -5,7 +5,7 @@
 ## Préalables
 
 - [ ] Windows 10 ou 11 avec WebView2 (présent par défaut sous Windows 11).
-- [ ] `http://127.0.0.1:8000/api/quests` répond dans un navigateur.
+- [ ] `http://127.0.0.1:8000/api/connected-character` répond dans un navigateur.
 
 ## Démarrage
 
