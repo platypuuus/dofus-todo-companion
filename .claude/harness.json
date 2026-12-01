@@ -34,11 +34,11 @@
     "scopeOut": []
   },
   "commands": {
-    "typecheck": null,
-    "lint": null,
-    "test": null,
-    "build": null,
-    "dev": null
+    "typecheck": "npm run typecheck",
+    "lint": "npm run lint",
+    "test": "npm run test",
+    "build": "npm run build",
+    "dev": "npm run tauri dev"
   },
   "review": {
     "mode": "auto",

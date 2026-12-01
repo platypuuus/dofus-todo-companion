@@ -240,6 +240,7 @@ export function buildCatalog(input: BuildInput): { catalog: Catalog; report: Mat
   };
 
   const unmatched: UnmatchedEntry[] = [];
+  const duffusPages = new Set<number>();
 
   function resolveCandidates(candidates: CatalogQuest[] | undefined): { id: number | null; ambiguous: boolean } {
     if (!candidates || candidates.length === 0) return { id: null, ambiguous: false };
@@ -281,6 +282,7 @@ export function buildCatalog(input: BuildInput): { catalog: Catalog; report: Mat
           if (entry.kind === "quest") {
             report.duffusSlugs.total++;
             const result = resolveCandidates(bySlug.get(entry.slug));
+            if (result.id !== null) duffusPages.add(result.id);
             const fallback = result.id === null && !result.ambiguous ? matchLabel(entry.label) : result;
             if (fallback.id !== null) {
               report.duffusSlugs.matched++;
@@ -457,6 +459,7 @@ export function buildCatalog(input: BuildInput): { catalog: Catalog; report: Mat
     items,
     categories: raw.categories.map((category) => ({ id: category.id, name: fr(category.name), order: category.order ?? 0 })),
     series,
+    duffusPages: [...duffusPages].sort((a, b) => a - b),
     unmatched,
   };
   return { catalog, report };

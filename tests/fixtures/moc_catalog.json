@@ -1,0 +1,41 @@
+{
+  "meta": { "gameVersion": "moc_0.0.0", "builtAt": "2026-01-01T00:00:00.000Z", "sources": [], "counts": {} },
+  "quests": [
+    { "id": 900001, "name": "moc_Quest1", "slug": "moc quest1", "duffusSlug": "moc-quest1", "categoryId": 900, "levelMin": 1, "levelMax": 1, "isEvent": false, "isDungeon": false, "repeatable": false, "prerequisiteQuestIds": [], "criterion": "", "starts": [{ "npcId": 900301, "mapId": 900401 }], "stepIds": [900101, 900102] },
+    { "id": 900002, "name": "moc_Quest2", "slug": "moc quest2", "duffusSlug": "moc-quest2", "categoryId": 900, "levelMin": 20, "levelMax": 20, "isEvent": false, "isDungeon": false, "repeatable": false, "prerequisiteQuestIds": [900001], "criterion": "Qf=900001&PL>19", "starts": [{ "npcId": 900302, "mapId": 900402 }], "stepIds": [900103] },
+    { "id": 900003, "name": "moc_Quest3", "slug": "moc quest3", "duffusSlug": "moc-quest3", "categoryId": 900, "levelMin": 1, "levelMax": 1, "isEvent": false, "isDungeon": false, "repeatable": false, "prerequisiteQuestIds": [], "criterion": "Ps=1", "starts": [], "stepIds": [900104] },
+    { "id": 900004, "name": "moc_Quest4", "slug": "moc quest4", "duffusSlug": "moc-quest4", "categoryId": 900, "levelMin": 1, "levelMax": 1, "isEvent": false, "isDungeon": false, "repeatable": false, "prerequisiteQuestIds": [], "criterion": "", "starts": [{ "npcId": null, "mapId": 900402 }], "stepIds": [900105] }
+  ],
+  "steps": [
+    { "id": 900101, "questId": 900001, "order": 0, "name": "moc_Step1", "description": "moc_Description1", "optimalLevel": 1, "objectiveIds": [900201] },
+    { "id": 900102, "questId": 900001, "order": 1, "name": "moc_Step2", "description": "", "optimalLevel": 1, "objectiveIds": [900202] },
+    { "id": 900103, "questId": 900002, "order": 0, "name": "moc_Step3", "description": "", "optimalLevel": 20, "objectiveIds": [] },
+    { "id": 900104, "questId": 900003, "order": 0, "name": "moc_Step4", "description": "", "optimalLevel": 1, "objectiveIds": [] },
+    { "id": 900105, "questId": 900004, "order": 0, "name": "moc_Step5", "description": "", "optimalLevel": 1, "objectiveIds": [900203] }
+  ],
+  "objectives": [
+    { "id": 900201, "stepId": 900101, "typeId": 1, "text": "moc_Objective1 moc_Npc1", "mapId": 900401, "coords": { "x": 1, "y": 1 }, "npcIds": [900301] },
+    { "id": 900202, "stepId": 900102, "typeId": 0, "text": "moc_Objective2", "mapId": null, "coords": null, "npcIds": [] },
+    { "id": 900203, "stepId": 900105, "typeId": 0, "text": "moc_Objective3", "mapId": 900402, "coords": { "x": 2, "y": 2 }, "npcIds": [] }
+  ],
+  "npcs": [{ "id": 900301, "name": "moc_Npc1" }, { "id": 900302, "name": "moc_Npc2" }],
+  "maps": [
+    { "id": 900401, "x": 1, "y": 1, "subAreaId": 900501, "name": "moc_Map1", "image": null },
+    { "id": 900402, "x": 2, "y": 2, "subAreaId": 900502, "name": null, "image": null }
+  ],
+  "subAreas": [{ "id": 900501, "name": "moc_SubArea1", "areaId": 900601 }, { "id": 900502, "name": "moc_SubArea2", "areaId": 900601 }],
+  "areas": [{ "id": 900601, "name": "moc_Area1" }],
+  "items": [],
+  "categories": [{ "id": 900, "name": "moc_Category1", "order": 0 }],
+  "series": [
+    { "id": "moc_series_1", "kind": "duffus_guide", "name": "moc_Series1", "sourceUrl": null, "dofusItemId": null, "iconUrl": null, "parentLabel": "moc_Guides", "chapters": [
+      { "title": "moc_Chapter1", "group": "moc_Group1", "entries": [{ "questId": 900001 }, { "questId": 900002 }] },
+      { "title": "moc_Chapter2", "group": "moc_Group1", "entries": [{ "label": "moc_UnmatchedLabel", "url": null }, { "questId": 900003 }] }
+    ] },
+    { "id": "moc_series_2", "kind": "dofusdb_category", "name": "moc_Series2", "sourceUrl": null, "dofusItemId": null, "iconUrl": null, "parentLabel": "moc_Categories", "chapters": [
+      { "title": "moc_Series2", "group": null, "entries": [{ "questId": 900004 }, { "questId": 900002 }] }
+    ] }
+  ],
+  "duffusPages": [900001],
+  "unmatched": []
+}

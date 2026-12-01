@@ -1,0 +1,34 @@
+{
+  "gameVersion": "moc_0.0.0",
+  "quests": [
+    { "id": 700001, "categoryId": 700, "levelMin": 1, "levelMax": 1, "stepIds": [700101], "startCriterion": "", "isEvent": false, "startPosition": [{ "mapId": 700401, "npcId": 700301 }], "name": { "fr": "moc_Quest One" }, "slug": { "fr": "moc quest one" }, "need": { "quests": [] } },
+    { "id": 700002, "categoryId": 700, "levelMin": 5, "levelMax": 5, "stepIds": [700102], "startCriterion": "Qf=700001", "isEvent": false, "startPosition": [], "name": { "fr": "moc_Quest Two" }, "slug": { "fr": "moc quest two" }, "need": { "quests": [700001] } }
+  ],
+  "categories": [{ "id": 700, "order": 0, "questIds": [700001, 700002, 799999], "name": { "fr": "moc_Category" } }],
+  "steps": [
+    { "id": 700101, "questId": 700001, "optimalLevel": 1, "objectiveIds": [700201], "name": { "fr": "moc_Step One" }, "description": { "fr": "moc_Description" } },
+    { "id": 700102, "questId": 700002, "optimalLevel": 5, "objectiveIds": [], "name": { "fr": "moc_Step Two" } }
+  ],
+  "objectives": [{ "id": 700201, "stepId": 700101, "typeId": 1, "coords": null, "mapId": 700401, "text": { "fr": "moc_Talk {npc,700301}" } }],
+  "npcs": [{ "id": 700301, "name": { "fr": "moc_Npc" } }],
+  "monsters": [],
+  "items": [
+    { "id": 700701, "name": { "fr": "moc_Dofus" }, "iconId": 700, "typeId": 23 },
+    { "id": 700702, "name": { "fr": "moc_Dofus" }, "iconId": 701, "typeId": 1 }
+  ],
+  "maps": [{ "id": 700401, "posX": 4, "posY": -5, "subAreaId": 700501, "name": { "fr": "moc_Map" } }],
+  "subAreas": [{ "id": 700501, "areaId": 700601, "name": { "fr": "moc_SubArea" } }],
+  "areas": [{ "id": 700601, "name": { "fr": "moc_Area" } }],
+  "achievements": [
+    { "id": 700801, "categoryId": 700902, "iconId": 1, "objectiveIds": [700851], "name": { "fr": "moc_Achievement" } },
+    { "id": 700802, "categoryId": 700902, "iconId": 1, "objectiveIds": [700852], "name": { "fr": "moc_AchievementWithoutQuest" } }
+  ],
+  "achievementObjectives": [
+    { "id": 700851, "achievementId": 700801, "order": 0, "criterion": "(Qf=700002)" },
+    { "id": 700852, "achievementId": 700802, "order": 0, "criterion": "(PL>10)" }
+  ],
+  "achievementCategories": [
+    { "id": 700901, "parentId": 0, "name": { "fr": "moc_AchievementParent" } },
+    { "id": 700902, "parentId": 700901, "name": { "fr": "moc_AchievementChild" } }
+  ]
+}

@@ -81,6 +81,7 @@ export type Catalog = {
   items: CatalogItem[];
   categories: { id: number; name: string; order: number }[];
   series: CatalogSeries[];
+  duffusPages: number[];
   unmatched: UnmatchedEntry[];
 };
 

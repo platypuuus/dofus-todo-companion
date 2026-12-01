@@ -1,0 +1,64 @@
+import { AnimatePresence, motion } from "motion/react";
+import { getStore, useAppState } from "../app/store.ts";
+import type { Coords } from "../catalog/types.ts";
+import { copyText, openExternal } from "../platform/platform.ts";
+import { formatCoords, travelCommand } from "./helpers.ts";
+import { CopyIcon, ExternalIcon, MapPinIcon } from "./icons.tsx";
+
+export function CoordsChip({ coords, zone, compact = false }: { coords: Coords; zone?: string | null; compact?: boolean }) {
+  const copy = async () => {
+    const command = travelCommand(coords);
+    await copyText(command);
+    getStore().toast(`Copié : ${command}`, "success");
+  };
+  return (
+    <button type="button" className="chip accent" onClick={copy} title={`Copier ${travelCommand(coords)}`}>
+      <MapPinIcon />
+      <span className="coords">{formatCoords(coords)}</span>
+      {!compact && zone ? <span className="muted">{zone}</span> : null}
+      <CopyIcon />
+    </button>
+  );
+}
+
+export function ExternalButton({ url, label, small = false }: { url: string; label: string; small?: boolean }) {
+  return (
+    <button type="button" className={`btn${small ? " small" : ""}`} onClick={() => void openExternal(url)}>
+      <ExternalIcon />
+      {label}
+    </button>
+  );
+}
+
+export function Toggle({ on, onChange, label }: { on: boolean; onChange: (value: boolean) => void; label: string }) {
+  return (
+    <button type="button" className={`toggle${on ? " on" : ""}`} onClick={() => onChange(!on)} role="switch" aria-checked={on}>
+      <span className="track">
+        <motion.span className="knob" animate={{ x: on ? 14 : 0 }} transition={{ type: "spring", stiffness: 500, damping: 30 }} />
+      </span>
+      {label}
+    </button>
+  );
+}
+
+export function Toasts() {
+  const toasts = useAppState((state) => state.toasts);
+  return (
+    <div className="toasts" aria-live="polite">
+      <AnimatePresence>
+        {toasts.map((toast) => (
+          <motion.div
+            key={toast.id}
+            className={`toast ${toast.tone}`}
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+          >
+            {toast.text}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}

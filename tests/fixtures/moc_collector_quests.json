@@ -1,0 +1,11 @@
+{
+  "server": { "id": 0, "name": "moc_Server" },
+  "character": "moc_Character",
+  "observed_at": "2026-01-01T00:00:00+00:00",
+  "quests": [
+    { "quest_id": 900001, "name": "moc_Quest1", "level": 1, "category_id": 900 },
+    { "quest_id": 900004, "name": "moc_Quest4", "level": 1, "category_id": 900 },
+    { "quest_id": 999999, "name": "moc_UnknownQuest", "level": 1, "category_id": 900 },
+    { "quest_id": 900001, "name": "moc_Quest1", "level": 1, "category_id": 900 }
+  ]
+}
