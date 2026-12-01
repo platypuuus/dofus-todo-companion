@@ -1,0 +1,73 @@
+{
+  "harnessVersion": "0.2.0",
+  "project": {
+    "name": "dofus-todo-companion",
+    "description": "Application de bureau Windows qui suit la progression de plusieurs séries de quêtes Dofus 3 en parallèle et propose les petites étapes à faire en priorité."
+  },
+  "language": {
+    "communication": "fr",
+    "code": "en",
+    "comments": "aucun commentaire dans le code"
+  },
+  "workflow": {
+    "clientMode": true,
+    "phases": true,
+    "maxKickoffQuestions": 8,
+    "maxTechnicalAttempts": 2,
+    "stopAfterEachTicket": true
+  },
+  "domain": {
+    "name": "Dofus 3",
+    "antiInvention": true,
+    "mockPrefix": "moc_",
+    "forbiddenExamples": [
+      "noms ou composition des séries de quêtes",
+      "quêtes",
+      "étapes et objectifs",
+      "PNJ",
+      "coordonnées [x,y] et cartes",
+      "niveaux",
+      "critères et prérequis"
+    ],
+    "vocabulary": [],
+    "scopeIn": [],
+    "scopeOut": []
+  },
+  "commands": {
+    "typecheck": null,
+    "lint": null,
+    "test": null,
+    "build": null,
+    "dev": null
+  },
+  "review": {
+    "mode": "auto",
+    "model": "sonnet",
+    "agentThresholdLines": 150,
+    "domainScan": true
+  },
+  "git": {
+    "mainBranch": "main",
+    "conventionalCommits": true,
+    "blockAttribution": true,
+    "pushOnCheckpoint": false
+  },
+  "tracker": {
+    "type": "none"
+  },
+  "production": {
+    "enabled": false,
+    "backupCommand": "",
+    "backupMaxAgeMinutes": 30,
+    "writePatterns": [],
+    "exceptPatterns": [],
+    "rules": [],
+    "docs": "docs/deployment.md"
+  },
+  "secrets": {
+    "enabled": true,
+    "allowFiles": [],
+    "extraPatterns": []
+  },
+  "browserAutomation": true
+}

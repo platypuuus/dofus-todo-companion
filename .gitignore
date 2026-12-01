@@ -1,0 +1,18 @@
+# Harness
+.claude/settings.local.json
+.claude/harness-state.json
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+*.local
