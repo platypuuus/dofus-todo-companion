@@ -196,13 +196,13 @@ Pour le profil sélectionné et ses séries suivies :
 
 17. T17 – Mise à jour automatique (décision 0008) : installeur NSIS, plugin updater, bandeau de mise à jour, script `npm run release`, procédure `docs/release.md`. Validé par le client le 2026-12-01 (« je valide »). Mise à jour de 0.2.0 vers 0.2.1 testée et validée par le client le 2026-12-02 (« nickel, c'est validé tout est ok »).
 
-18. T18 – Quêtes répétables (décision 0009) : rythme affiché, épinglage quête par quête, série automatique « Quêtes répétables ». En attente de validation.
+18. T18 – Quêtes répétables (décision 0009) : rythme affiché, épinglage quête par quête, série automatique « Quêtes répétables ». Validé par le client le 2026-12-02 (« on est bon, tu peux push »).
 
-19. T19 – Remise à zéro des quêtes journalières et hebdomadaires (décision 0010). En attente de validation.
+19. T19 – Remise à zéro des quêtes journalières et hebdomadaires (décision 0010). Validé par le client le 2026-12-02 (« on est bon, tu peux push »).
 
-20. T20 – Prérequis « quête commencée » et symbole « déjà faite » (décision 0011). En attente de validation.
+20. T20 – Prérequis « quête commencée » et symbole « déjà faite » (décision 0011). Validé par le client le 2026-12-02 (« on est bon, tu peux push »).
 
-21. T21 – Mode mini : choix de la série et de la zone. TODO liste : toute quête ajoutable en un clic, série automatique (décision 0012). En attente de validation.
+21. T21 – Mode mini : choix de la série et de la zone. TODO liste : toute quête ajoutable en un clic, série automatique (décision 0012). Validé par le client le 2026-12-02 (« on est bon, tu peux push »).
 
 Chaque ticket se termine par un `/harness:checkpoint` et un arrêt pour validation.
 
