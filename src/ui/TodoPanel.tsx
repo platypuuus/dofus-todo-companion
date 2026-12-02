@@ -4,7 +4,7 @@ import { getStore, useAppState } from "../app/store.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { resolveSeries } from "../domain/progress.ts";
 import { computeTodo, describeBlock, filterTodo, type TodoItem } from "../domain/todo.ts";
-import { CoordsChip } from "./common.tsx";
+import { CoordsChip, RepeatChip } from "./common.tsx";
 import { emitBurst } from "./effects.tsx";
 import { formatTime, stepFocus, zoneName } from "./helpers.ts";
 import { CheckIcon, LockIcon, MapPinIcon, ShareIcon, UserIcon, WarnIcon } from "./icons.tsx";
@@ -140,6 +140,7 @@ function TodoCard({ item, rank, index }: { item: TodoItem; rank: number | null; 
         </div>
       ) : null}
       <div className="todo-meta">
+        <RepeatChip quest={quest} />
         {focus.location ? <CoordsChip coords={focus.location.coords} zone={focus.location.zone} /> : null}
         {focus.npc ? (
           <span className="chip">

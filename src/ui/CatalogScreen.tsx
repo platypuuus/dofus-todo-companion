@@ -1,24 +1,26 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { getStore, useAppState } from "../app/store.ts";
-import type { CatalogSeries } from "../catalog/types.ts";
-import { customSeriesAsCatalog, isQuestDone, seriesProgress } from "../domain/progress.ts";
+import type { CatalogSeries, RepeatKind } from "../catalog/types.ts";
+import { customSeriesAsCatalog, isQuestDone, isRepeatableSeries, pinnedQuestIds, seriesProgress } from "../domain/progress.ts";
 import { normalizeText } from "./text.ts";
+import { PinButton, RepeatChip } from "./common.tsx";
 import { ProgressRing } from "./effects.tsx";
-import { dofusIcon } from "./helpers.ts";
+import { dofusIcon, repeatLabel } from "./helpers.ts";
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, CloseIcon, PlusIcon } from "./icons.tsx";
 
-type Tab = "duffus" | "nowel" | "category" | "achievement" | "custom";
+type Tab = "duffus" | "nowel" | "category" | "achievement" | "repeatable" | "custom";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "duffus", label: "Guides Duffus" },
   { id: "nowel", label: "Île de Nowel" },
   { id: "category", label: "Catégories DofusDB" },
   { id: "achievement", label: "Succès" },
+  { id: "repeatable", label: "Quêtes répétables" },
   { id: "custom", label: "Séries personnelles" },
 ];
 
-const KIND_BY_TAB: Record<Exclude<Tab, "custom">, CatalogSeries["kind"]> = {
+const KIND_BY_TAB: Record<Exclude<Tab, "custom" | "repeatable">, CatalogSeries["kind"]> = {
   duffus: "duffus_guide",
   nowel: "nowel_page",
   category: "dofusdb_category",
@@ -32,7 +34,8 @@ export function CatalogScreen() {
   const index = useAppState((state) => state.index)!;
   const data = useAppState((state) => state.data);
   const list = useMemo(() => {
-    if (tab === "custom") return data.customSeries.map(customSeriesAsCatalog);
+    if (tab === "custom") return data.customSeries.filter((series) => !isRepeatableSeries(series.id)).map(customSeriesAsCatalog);
+    if (tab === "repeatable") return [];
     const kind = KIND_BY_TAB[tab];
     const needle = normalizeText(deferred);
     return index.catalog.series.filter((series) => series.kind === kind && (!needle || normalizeText(`${series.name} ${series.parentLabel ?? ""}`).includes(needle)));
@@ -57,10 +60,11 @@ export function CatalogScreen() {
             </button>
           ))}
         </div>
-        {tab !== "custom" ? <input className="search" placeholder="Rechercher une série…" value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
+        {tab !== "custom" ? <input className="search" placeholder={tab === "repeatable" ? "Rechercher une quête…" : "Rechercher une série…"} value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
       </div>
       <div className="panel-body" style={{ padding: "4px 16px 20px" }}>
         {tab === "custom" ? <CustomSeriesManager /> : null}
+        {tab === "repeatable" ? <RepeatableQuests query={deferred} /> : null}
         {tab === "nowel" && index.catalog.meta.sources.some((source) => source.name === "dofuspourlesnoobs.com") ? (
           <p className="small muted">Liste lue sur dofuspourlesnoobs.com. La page lue décrivait l'édition close le 06 janvier 2026 ; relancer l'import pour l'édition suivante.</p>
         ) : null}
@@ -75,9 +79,63 @@ export function CatalogScreen() {
             </div>
           </div>
         ))}
-        {list.length === 0 && tab !== "custom" ? <div className="empty">Aucune série ne correspond.</div> : null}
+        {list.length === 0 && tab !== "custom" && tab !== "repeatable" ? <div className="empty">Aucune série ne correspond.</div> : null}
       </div>
     </section>
+  );
+}
+
+const REPEAT_KINDS: RepeatKind[] = ["daily", "weekly", "almanax", "special"];
+
+const PAGE_SIZE = 60;
+
+function RepeatableQuests({ query }: { query: string }) {
+  const store = getStore();
+  const index = useAppState((state) => state.index)!;
+  const data = useAppState((state) => state.data);
+  const [kind, setKind] = useState<RepeatKind | "pinned" | null>(null);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const pinned = pinnedQuestIds(data);
+  const needle = normalizeText(query);
+  const quests = index.catalog.quests.filter(
+    (quest) => quest.repeat !== null && (kind === null || (kind === "pinned" ? pinned.includes(quest.id) : quest.repeat === kind)) && (!needle || normalizeText(quest.name).includes(needle)),
+  );
+  const select = (next: RepeatKind | "pinned" | null) => {
+    setKind(next);
+    setLimit(PAGE_SIZE);
+  };
+  return (
+    <div>
+      <p className="small muted">Épingle une quête pour l'ajouter à la série « Quêtes répétables ».</p>
+      <div className="row" style={{ marginBottom: 8 }}>
+        <button type="button" className={`chip${kind === null ? " accent" : ""}`} onClick={() => select(null)}>
+          toutes
+        </button>
+        {REPEAT_KINDS.map((entry) => (
+          <button key={entry} type="button" className={`chip${kind === entry ? " accent" : ""}`} onClick={() => select(entry)}>
+            {repeatLabel(entry)}
+          </button>
+        ))}
+        <button type="button" className={`chip${kind === "pinned" ? " accent" : ""}`} onClick={() => select("pinned")}>
+          épinglées ({pinned.length})
+        </button>
+      </div>
+      {quests.slice(0, limit).map((quest) => (
+        <div key={quest.id} className="result-row">
+          <button type="button" className="grow" style={{ textAlign: "left" }} onClick={() => store.openQuest(quest.id)}>
+            {quest.name} <span className="small faint">niv. {quest.levelMin} · {index.categories.get(quest.categoryId) ?? ""}</span>
+          </button>
+          <RepeatChip quest={quest} />
+          <PinButton quest={quest} compact />
+        </div>
+      ))}
+      {quests.length === 0 ? <div className="empty">Aucune quête ne correspond.</div> : null}
+      {quests.length > limit ? (
+        <button type="button" className="btn small" style={{ marginTop: 8 }} onClick={() => setLimit(limit + PAGE_SIZE)}>
+          Afficher plus ({quests.length - limit} restantes)
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -129,7 +187,7 @@ function CustomSeriesManager() {
           Nouvelle série
         </button>
       </div>
-      {data.customSeries.map((series) => (
+      {data.customSeries.filter((series) => !isRepeatableSeries(series.id)).map((series) => (
         <div key={series.id} className="result-row" style={{ marginTop: 6 }}>
           <span className="grow">
             <strong>{series.name}</strong> <span className="muted small">· {series.questIds.length} quêtes</span>

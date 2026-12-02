@@ -196,6 +196,8 @@ Pour le profil sélectionné et ses séries suivies :
 
 17. T17 – Mise à jour automatique (décision 0008) : installeur NSIS, plugin updater, bandeau de mise à jour, script `npm run release`, procédure `docs/release.md`. Validé par le client le 2026-12-01 (« je valide »). Mise à jour de 0.2.0 vers 0.2.1 testée et validée par le client le 2026-12-02 (« nickel, c'est validé tout est ok »).
 
+18. T18 – Quêtes répétables (décision 0009) : rythme affiché, épinglage quête par quête, série automatique « Quêtes répétables ». En attente de validation.
+
 Chaque ticket se termine par un `/harness:checkpoint` et un arrêt pour validation.
 
 ## Données fictives restant en place

@@ -57,6 +57,22 @@ export function customSeriesAsCatalog(custom: CustomSeries): CatalogSeries {
   };
 }
 
+export const REPEATABLE_SERIES_NAME = "Quêtes répétables";
+
+const REPEATABLE_SERIES_PREFIX = "repeatable:";
+
+export function repeatableSeriesId(profileId: string): string {
+  return `${REPEATABLE_SERIES_PREFIX}${profileId}`;
+}
+
+export function isRepeatableSeries(seriesId: string): boolean {
+  return seriesId.startsWith(REPEATABLE_SERIES_PREFIX);
+}
+
+export function pinnedQuestIds(data: ProfileData): number[] {
+  return data.customSeries.find((entry) => isRepeatableSeries(entry.id))?.questIds ?? [];
+}
+
 export function resolveSeries(index: CatalogIndex, data: ProfileData, seriesId: string): CatalogSeries | null {
   const fromCatalog = index.series.get(seriesId);
   if (fromCatalog) return fromCatalog;

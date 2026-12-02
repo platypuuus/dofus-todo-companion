@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalog, markerIds, renderObjectiveText, type RawData } from "../tools/import/lib/build.ts";
+import { repeatKind, buildCatalog, markerIds, renderObjectiveText, type RawData } from "../tools/import/lib/build.ts";
 import { duffusSlugFromName, normalizeName } from "../tools/import/lib/normalize.ts";
 import { parseSeriesIcons } from "../tools/import/lib/parse-series-icons.ts";
 import { parseDuffusGuides } from "../tools/import/lib/parse-duffus.ts";
@@ -96,5 +96,12 @@ describe("catalog build", () => {
     expect(achievement.chapters[0].entries).toEqual([{ questId: 700002 }]);
     expect(report.achievementSeries).toBe(1);
     expect(achievement.icon).toBe("series/achievement-1.webp");
+  });
+});
+
+describe("repeat kinds", () => {
+  it("maps every known repeat type and rejects the others", () => {
+    expect([undefined, 0, 1, 2, 3, -1].map(repeatKind)).toEqual([null, null, "daily", "weekly", "almanax", "special"]);
+    expect(() => repeatKind(99)).toThrow();
   });
 });

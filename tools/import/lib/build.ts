@@ -6,6 +6,7 @@ import type {
   CatalogQuest,
   CatalogSeries,
   CatalogStep,
+  RepeatKind,
   SeriesChapter,
   SeriesEntry,
   UnmatchedEntry,
@@ -139,6 +140,20 @@ export function markerIds(text: string, kind: string): number[] {
   return ids;
 }
 
+const REPEAT_KINDS = new Map<number, RepeatKind | null>([
+  [0, null],
+  [1, "daily"],
+  [2, "weekly"],
+  [3, "almanax"],
+  [-1, "special"],
+]);
+
+export function repeatKind(repeatType: number | undefined): RepeatKind | null {
+  const kind = REPEAT_KINDS.get(repeatType ?? 0);
+  if (kind === undefined) throw new Error(`Unknown repeatType ${repeatType}`);
+  return kind;
+}
+
 export function buildCatalog(input: BuildInput): { catalog: Catalog; report: MatchReport } {
   const { raw } = input;
   const npcNames = new Map(raw.npcs.map((npc) => [npc.id, fr(npc.name)]));
@@ -179,7 +194,7 @@ export function buildCatalog(input: BuildInput): { catalog: Catalog; report: Mat
       levelMax: rawQuest.levelMax,
       isEvent: Boolean(rawQuest.isEvent),
       isDungeon: Boolean(rawQuest.isDungeonQuest),
-      repeatable: (rawQuest.repeatType ?? 0) !== 0,
+      repeat: repeatKind(rawQuest.repeatType),
       prerequisiteQuestIds: rawQuest.need?.quests ?? [],
       criterion: rawQuest.startCriterion ?? "",
       starts,
@@ -247,7 +262,7 @@ export function buildCatalog(input: BuildInput): { catalog: Catalog; report: Mat
   function resolveCandidates(candidates: CatalogQuest[] | undefined): { id: number | null; ambiguous: boolean } {
     if (!candidates || candidates.length === 0) return { id: null, ambiguous: false };
     if (candidates.length === 1) return { id: candidates[0].id, ambiguous: false };
-    const nonEvent = candidates.filter((quest) => !quest.isEvent && !quest.repeatable);
+    const nonEvent = candidates.filter((quest) => !quest.isEvent && quest.repeat === null);
     if (nonEvent.length === 1) return { id: nonEvent[0].id, ambiguous: false };
     return { id: null, ambiguous: true };
   }

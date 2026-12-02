@@ -7,7 +7,7 @@ import type { CatalogQuest } from "../catalog/types.ts";
 import { isQuestDone, isStepDone, nextStepId, questProgress, resolveSeries } from "../domain/progress.ts";
 import type { TodoItem } from "../domain/todo.ts";
 import { closeWindow } from "../platform/platform.ts";
-import { CoordsChip, ExternalButton } from "./common.tsx";
+import { CoordsChip, ExternalButton, PinButton, RepeatChip } from "./common.tsx";
 import { emitBurst } from "./effects.tsx";
 import { duffusLinkFor, objectiveLocation, questStartLocation, stepFocus, stepObjectives } from "./helpers.ts";
 import { BackIcon, CheckIcon, CloseIcon, ExpandIcon, UserIcon } from "./icons.tsx";
@@ -130,6 +130,8 @@ function MiniQuest({ quest, index }: { quest: CatalogQuest; index: CatalogIndex 
         Niv. {quest.levelMin} · {isQuestDone(data, quest.id) ? "terminée" : `${progress.done}/${progress.total} étapes`}
       </div>
       <div className="chips">
+        <RepeatChip quest={quest} />
+        <PinButton quest={quest} compact />
         {start?.npc ? (
           <span className="chip">
             <UserIcon />

@@ -6,6 +6,7 @@ Constats initiaux du 2026-12-01, revérifiés le même jour par le ticket T1 (`d
 
 - `/version` : version du jeu (3.7.14.18 au 2026-12-01).
 - `/quests` (1 984) : `id`, `categoryId`, `slug.fr`, `name`, `levelMin`, `levelMax`, `stepIds`, `startPosition[]{mapId,npcId}`, `startCriterion`, `need.quests`, `isEvent`, `repeatType`, `isDungeonQuest`.
+  - `repeatType`, sens donné par le client le 2026-12-02 : 1 = journalière, 2 = hebdomadaire, 3 = Almanax (une fois par an), -1 = délai spécial (déduction du client). 0 = non répétable (hypothèse du code).
 - `/quest-categories` (44) : `questIds`, `name`.
 - `/quest-steps` (2 233) : `questId`, `objectiveIds`, `name`, `description`, `optimalLevel`.
 - `/quest-objectives` (15 595) :

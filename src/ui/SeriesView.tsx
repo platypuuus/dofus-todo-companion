@@ -4,11 +4,11 @@ import { getStore, useAppState } from "../app/store.ts";
 import { questSubAreaId } from "../catalog/catalog-index.ts";
 import type { CatalogSeries, SeriesChapter } from "../catalog/types.ts";
 import { isQuestEntry } from "../catalog/types.ts";
-import { chapterProgress, isQuestDone, isQuestStarted, questProgress, resolveSeries, resolveSeriesQuestIds, seriesProgress, sharedSeriesIds } from "../domain/progress.ts";
+import { chapterProgress, isQuestDone, isQuestStarted, isRepeatableSeries, questProgress, resolveSeries, resolveSeriesQuestIds, seriesProgress, sharedSeriesIds } from "../domain/progress.ts";
 import { noteKey, type ProfileData } from "../domain/user-types.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { CountUp, Particles, ProgressRing } from "./effects.tsx";
-import { ExternalButton, Toggle } from "./common.tsx";
+import { ExternalButton, PinButton, RepeatChip, Toggle } from "./common.tsx";
 import { dofusIcon, seriesKindLabel, zoneName } from "./helpers.ts";
 import { CheckIcon, ChevronIcon, ExternalIcon, ShareIcon } from "./icons.tsx";
 import { openExternal } from "../platform/platform.ts";
@@ -70,9 +70,15 @@ export function SeriesView() {
                       </select>
                     </label>
                   ) : null}
-                  <button type="button" className="btn ghost" onClick={() => void store.unfollowSeries(seriesId)}>
-                    Ne plus suivre
-                  </button>
+                  {isRepeatableSeries(seriesId) ? (
+                    <button type="button" className="btn ghost" onClick={() => void store.deleteCustomSeries(seriesId)}>
+                      Tout désépingler
+                    </button>
+                  ) : (
+                    <button type="button" className="btn ghost" onClick={() => void store.unfollowSeries(seriesId)}>
+                      Ne plus suivre
+                    </button>
+                  )}
                 </div>
               </div>
               <div className="big-ring">
@@ -229,29 +235,33 @@ function QuestRow({ questId, index, data, series }: { questId: number; index: Ca
   const blocked = !done && !started && quest.prerequisiteQuestIds.some((id) => !isQuestDone(data, id));
   const zone = zoneName(index, questSubAreaId(index, quest));
   return (
-    <button type="button" className={`quest-row${done ? " done" : ""}`} onClick={() => store.openQuest(questId)}>
-      <span
-        className={`status-icon${done ? " done" : started ? " progress" : blocked ? " blocked" : ""}`}
-        style={started && !done ? ({ "--p": `${Math.round(progress.ratio * 100)}%` } as React.CSSProperties) : undefined}
-      >
-        {done ? <CheckIcon /> : null}
-      </span>
-      <span style={{ minWidth: 0 }}>
-        <div className="q-name">{quest.name}</div>
-        <div className="meta small muted">
-          <span>Niv. {quest.levelMin}</span>
-          {zone ? <span>· {zone}</span> : null}
-          {started && !done ? <span>· étape {progress.done + 1}/{progress.total}</span> : null}
-          {blocked ? <span style={{ color: "var(--danger)" }}>· prérequis</span> : null}
-        </div>
-      </span>
-      {shared.length > 0 ? (
-        <span className="chip gold" title={`Aussi dans : ${shared.map((id) => store.seriesName(id)).join(", ")}`}>
-          <ShareIcon />×{shared.length + 1}
+    <div className="quest-line">
+      <button type="button" className={`quest-row${done ? " done" : ""}`} onClick={() => store.openQuest(questId)}>
+        <span
+          className={`status-icon${done ? " done" : started ? " progress" : blocked ? " blocked" : ""}`}
+          style={started && !done ? ({ "--p": `${Math.round(progress.ratio * 100)}%` } as React.CSSProperties) : undefined}
+        >
+          {done ? <CheckIcon /> : null}
         </span>
-      ) : (
-        <span />
-      )}
-    </button>
+        <span style={{ minWidth: 0 }}>
+          <div className="q-name">{quest.name}</div>
+          <div className="meta small muted">
+            <span>Niv. {quest.levelMin}</span>
+            <RepeatChip quest={quest} />
+            {zone ? <span>· {zone}</span> : null}
+            {started && !done ? <span>· étape {progress.done + 1}/{progress.total}</span> : null}
+            {blocked ? <span style={{ color: "var(--danger)" }}>· prérequis</span> : null}
+          </div>
+        </span>
+        {shared.length > 0 ? (
+          <span className="chip gold" title={`Aussi dans : ${shared.map((id) => store.seriesName(id)).join(", ")}`}>
+            <ShareIcon />×{shared.length + 1}
+          </span>
+        ) : (
+          <span />
+        )}
+      </button>
+      <PinButton quest={quest} compact />
+    </div>
   );
 }

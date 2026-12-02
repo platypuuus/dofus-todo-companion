@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from "motion/react";
 import { getStore, useAppState } from "../app/store.ts";
-import type { Coords } from "../catalog/types.ts";
+import type { CatalogQuest, Coords } from "../catalog/types.ts";
+import { pinnedQuestIds } from "../domain/progress.ts";
 import { copyText, openExternal } from "../platform/platform.ts";
-import { formatCoords, travelCommand } from "./helpers.ts";
-import { CopyIcon, ExternalIcon, MapPinIcon } from "./icons.tsx";
+import { formatCoords, repeatLabel, travelCommand } from "./helpers.ts";
+import { CopyIcon, ExternalIcon, MapPinIcon, PinIcon } from "./icons.tsx";
 
 export function CoordsChip({ coords, zone, compact = false }: { coords: Coords; zone?: string | null; compact?: boolean }) {
   const copy = async () => {
@@ -26,6 +27,29 @@ export function ExternalButton({ url, label, small = false }: { url: string; lab
     <button type="button" className={`btn${small ? " small" : ""}`} onClick={() => void openExternal(url)}>
       <ExternalIcon />
       {label}
+    </button>
+  );
+}
+
+export function RepeatChip({ quest }: { quest: CatalogQuest }) {
+  return quest.repeat ? <span className="chip repeat">{repeatLabel(quest.repeat)}</span> : null;
+}
+
+export function PinButton({ quest, compact = false }: { quest: CatalogQuest; compact?: boolean }) {
+  const pinned = useAppState((state) => pinnedQuestIds(state.data).includes(quest.id));
+  if (!quest.repeat && !pinned) return null;
+  const label = pinned ? "Désépingler" : "Épingler";
+  return (
+    <button
+      type="button"
+      className={compact ? `icon-button pin-button${pinned ? " on" : ""}` : "btn"}
+      title={label}
+      aria-label={`${label} : ${quest.name}`}
+      aria-pressed={pinned}
+      onClick={() => void getStore().setQuestPinned(quest.id, !pinned)}
+    >
+      <PinIcon />
+      {compact ? null : label}
     </button>
   );
 }

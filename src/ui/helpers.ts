@@ -1,6 +1,7 @@
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { catalogAsset, questStartMap } from "../catalog/catalog-index.ts";
-import type { CatalogMap, CatalogObjective, CatalogQuest, CatalogSeries, CatalogStep, Coords } from "../catalog/types.ts";
+import { isRepeatableSeries } from "../domain/progress.ts";
+import type { CatalogMap, CatalogObjective, CatalogQuest, CatalogSeries, CatalogStep, Coords, RepeatKind } from "../catalog/types.ts";
 
 export type Location = { coords: Coords; map: CatalogMap | null; zone: string | null };
 
@@ -84,8 +85,20 @@ export function seriesKindLabel(series: CatalogSeries): string {
     case "achievement":
       return "Succès DofusDB";
     case "dofusdb_category":
+      if (isRepeatableSeries(series.id)) return "Quêtes épinglées";
       return series.id.startsWith("custom:") ? "Série personnelle" : "Catégorie DofusDB";
   }
+}
+
+const REPEAT_LABELS: Record<RepeatKind, string> = {
+  daily: "journalière",
+  weekly: "hebdomadaire",
+  almanax: "Almanax",
+  special: "délai spécial",
+};
+
+export function repeatLabel(kind: RepeatKind): string {
+  return REPEAT_LABELS[kind];
 }
 
 export function formatTime(iso: string): string {

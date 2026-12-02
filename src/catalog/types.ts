@@ -1,5 +1,7 @@
 export type Coords = { x: number; y: number };
 
+export type RepeatKind = "daily" | "weekly" | "almanax" | "special";
+
 export type CatalogQuest = {
   id: number;
   name: string;
@@ -10,7 +12,7 @@ export type CatalogQuest = {
   levelMax: number;
   isEvent: boolean;
   isDungeon: boolean;
-  repeatable: boolean;
+  repeat: RepeatKind | null;
   prerequisiteQuestIds: number[];
   criterion: string;
   starts: { npcId: number | null; mapId: number | null }[];

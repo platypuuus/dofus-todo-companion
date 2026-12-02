@@ -60,6 +60,28 @@ describe("app store", () => {
     expect(store.getState().data.questStates.size).toBe(0);
   });
 
+  it("pins repeatable quests into their own series", async () => {
+    const store = await createStore(null);
+    const profileId = store.getState().profile!.id;
+    const seriesId = `repeatable:${profileId}`;
+    await store.setQuestPinned(900001, true);
+    expect(store.getState().data.followed).toHaveLength(0);
+    await store.setQuestPinned(900004, true);
+    expect(store.getState().data.followed.map((entry) => entry.seriesId)).toEqual([seriesId]);
+    expect(store.getState().data.customSeries[0].questIds).toEqual([900004]);
+    const other = await createStore(null);
+    await other.importJson(await store.exportJson());
+    await other.selectProfile(profileId);
+    expect(other.getState().data.customSeries[0].questIds).toEqual([900004]);
+    await store.createProfile("moc_Other");
+    expect(store.getState().data.customSeries).toHaveLength(0);
+    await store.setQuestPinned(900004, true);
+    await store.setQuestPinned(900004, false);
+    expect(store.getState().data.followed).toHaveLength(0);
+    expect(store.getState().data.customSeries).toHaveLength(0);
+    expect(store.getState().selectedSeriesId).toBeNull();
+  });
+
   it("exports and imports", async () => {
     const store = await createStore(null);
     await store.setQuestDone(900004, true);

@@ -4,9 +4,9 @@ import { getStore, useAppState } from "../app/store.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import type { CatalogQuest } from "../catalog/types.ts";
 import { evaluateCriterion, splitUnverified } from "../domain/criterion.ts";
-import { isQuestDone, isStepDone, questProgress, resolveSeries } from "../domain/progress.ts";
+import { isQuestDone, isStepDone, questProgress, resolveSeries, sharedSeriesIds } from "../domain/progress.ts";
 import { noteKey, type ProfileData } from "../domain/user-types.ts";
-import { CoordsChip, ExternalButton } from "./common.tsx";
+import { CoordsChip, ExternalButton, PinButton, RepeatChip } from "./common.tsx";
 import { emitBurst, ProgressRing } from "./effects.tsx";
 import { duffusLinkFor, mapImage, objectiveLocation, questStartLocation, stepObjectives } from "./helpers.ts";
 import { CheckIcon, CloseIcon, UserIcon } from "./icons.tsx";
@@ -49,7 +49,7 @@ function SheetContent({ quest, index, data }: { quest: CatalogQuest; index: Cata
   const start = questStartLocation(index, quest);
   const series = selectedSeriesId ? resolveSeries(index, data, selectedSeriesId) : null;
   const duffus = duffusLinkFor(index, quest, series);
-  const memberOf = (index.questSeries.get(quest.id) ?? []).filter((id) => data.followed.some((followed) => followed.seriesId === id));
+  const memberOf = sharedSeriesIds(index, data, quest.id);
   const criterion = evaluateCriterion(quest.criterion, {
     level,
     isQuestDone: (id) => isQuestDone(data, id),
@@ -81,7 +81,8 @@ function SheetContent({ quest, index, data }: { quest: CatalogQuest; index: Cata
           </button>
           {duffus ? <ExternalButton url={duffus.url} label={duffus.label} /> : null}
           {source === "collector" ? <span className="chip accent">cochée par le collecteur</span> : null}
-          {quest.repeatable ? <span className="chip">répétable</span> : null}
+          <PinButton quest={quest} />
+          <RepeatChip quest={quest} />
           {quest.isEvent ? <span className="chip gold">événement</span> : null}
         </div>
         {memberOf.length > 1 ? (

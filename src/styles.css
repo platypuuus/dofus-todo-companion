@@ -1504,3 +1504,22 @@ button.chip:hover {
   font-weight: 600;
   white-space: nowrap;
 }
+
+.quest-line {
+  display: flex;
+  align-items: center;
+}
+
+.quest-line .quest-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.pin-button.on {
+  color: var(--gold);
+}
+
+.chip.repeat {
+  font-size: 11px;
+  padding: 0 7px;
+}
