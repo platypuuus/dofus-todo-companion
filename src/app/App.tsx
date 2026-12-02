@@ -29,7 +29,10 @@ export function App() {
     if (status !== "ready") return;
     const store = getStore();
     void store.syncCollector();
-    const timer = setInterval(() => void store.syncCollector(), COLLECTOR_INTERVAL_MS);
+    const timer = setInterval(() => {
+      void store.resetExpiredQuests();
+      void store.syncCollector();
+    }, COLLECTOR_INTERVAL_MS);
     return () => clearInterval(timer);
   }, [status]);
 

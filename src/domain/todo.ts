@@ -1,7 +1,7 @@
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { stepSubAreaId } from "../catalog/catalog-index.ts";
 import { evaluateCriterion, splitUnverified, type CriterionReason } from "./criterion.ts";
-import { isQuestDone, isQuestStarted, nextStepId, resolveSeriesQuestIds } from "./progress.ts";
+import { isQuestDone, isQuestStarted, nextStepId, resolveSeriesQuestIds, wasQuestDone } from "./progress.ts";
 import type { ProfileData } from "./user-types.ts";
 
 export type BlockReason =
@@ -66,14 +66,14 @@ export function computeTodo({ index, data, level, lastStepId }: TodoInput): Todo
       let unverifiedTerms: string[] = [];
       if (!started) {
         for (const prerequisite of quest.prerequisiteQuestIds) {
-          if (!isQuestDone(data, prerequisite)) blockReasons.push({ kind: "prerequisite", questId: prerequisite, name: questName(index, prerequisite) });
+          if (!wasQuestDone(data, prerequisite)) blockReasons.push({ kind: "prerequisite", questId: prerequisite, name: questName(index, prerequisite) });
         }
         if (level !== null && level < quest.levelMin) {
           blockReasons.push({ kind: "level", required: `${quest.levelMin}` });
         }
         const criterion = evaluateCriterion(quest.criterion, {
           level,
-          isQuestDone: (id) => isQuestDone(data, id),
+          isQuestDone: (id) => wasQuestDone(data, id),
           questName: (id) => questName(index, id),
         });
         for (const reason of criterion.reasons as CriterionReason[]) {

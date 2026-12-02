@@ -13,6 +13,11 @@ export function isQuestDone(data: ProfileData, questId: number): boolean {
   return data.questStates.get(questId)?.status === "done";
 }
 
+export function wasQuestDone(data: ProfileData, questId: number): boolean {
+  const status = data.questStates.get(questId)?.status;
+  return status === "done" || status === "todo";
+}
+
 export function isStepDone(data: ProfileData, questId: number, stepId: number): boolean {
   return isQuestDone(data, questId) || data.stepStates.has(stepId);
 }

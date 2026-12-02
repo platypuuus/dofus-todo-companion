@@ -4,7 +4,7 @@ import { getStore, useAppState } from "../app/store.ts";
 import { questSubAreaId } from "../catalog/catalog-index.ts";
 import type { CatalogSeries, SeriesChapter } from "../catalog/types.ts";
 import { isQuestEntry } from "../catalog/types.ts";
-import { chapterProgress, isQuestDone, isQuestStarted, isRepeatableSeries, questProgress, resolveSeries, resolveSeriesQuestIds, seriesProgress, sharedSeriesIds } from "../domain/progress.ts";
+import { chapterProgress, isQuestDone, isQuestStarted, isRepeatableSeries, questProgress, resolveSeries, resolveSeriesQuestIds, seriesProgress, sharedSeriesIds, wasQuestDone } from "../domain/progress.ts";
 import { noteKey, type ProfileData } from "../domain/user-types.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { CountUp, Particles, ProgressRing } from "./effects.tsx";
@@ -232,7 +232,7 @@ function QuestRow({ questId, index, data, series }: { questId: number; index: Ca
   const done = isQuestDone(data, questId);
   const started = isQuestStarted(data, quest);
   const progress = questProgress(data, quest);
-  const blocked = !done && !started && quest.prerequisiteQuestIds.some((id) => !isQuestDone(data, id));
+  const blocked = !done && !started && quest.prerequisiteQuestIds.some((id) => !wasQuestDone(data, id));
   const zone = zoneName(index, questSubAreaId(index, quest));
   return (
     <div className="quest-line">

@@ -198,6 +198,8 @@ Pour le profil sélectionné et ses séries suivies :
 
 18. T18 – Quêtes répétables (décision 0009) : rythme affiché, épinglage quête par quête, série automatique « Quêtes répétables ». En attente de validation.
 
+19. T19 – Remise à zéro des quêtes journalières et hebdomadaires (décision 0010). En attente de validation.
+
 Chaque ticket se termine par un `/harness:checkpoint` et un arrêt pour validation.
 
 ## Données fictives restant en place

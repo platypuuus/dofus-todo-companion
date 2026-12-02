@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { fetchCollector, matchProfile, questsToMark, type CollectorSnapshot, type FetchLike } from "../collector/collector.ts";
 import { isQuestDone, pinnedQuestIds, REPEATABLE_SERIES_NAME, repeatableSeriesId } from "../domain/progress.ts";
+import { expiredQuestIds, hasAutomaticReset } from "../domain/repeat-reset.ts";
 import { DEFAULT_FILTERS, type TodoFilters } from "../domain/todo.ts";
 import {
   DEFAULT_SETTINGS,
@@ -122,6 +123,7 @@ export class AppStore {
         selectedSeriesId: data.followed[0]?.seriesId ?? null,
       });
       await this.repo.saveSetting("activeProfileId", active.id);
+      await this.resetExpiredQuests();
     } catch (error) {
       this.set({ status: "error", error: error instanceof Error ? error.message : String(error) });
     }
@@ -148,6 +150,7 @@ export class AppStore {
       lastStepId: null,
       collector: { kind: "idle" },
     });
+    await this.resetExpiredQuests();
     void this.syncCollector();
   }
 
@@ -297,6 +300,18 @@ export class AppStore {
     await this.reloadData();
   }
 
+  async resetExpiredQuests() {
+    const { profile, index, data } = this.state;
+    if (!profile || !index) return;
+    const expired = expiredQuestIds(index, data, this.repo.timestamp());
+    if (expired.length === 0) return;
+    for (const questId of expired) {
+      for (const stepId of index.quests.get(questId)?.stepIds ?? []) await this.repo.setStepDone(profile.id, stepId, false);
+      await this.repo.setQuestState(profile.id, questId, "todo", "manual");
+    }
+    await this.reloadData();
+  }
+
   async saveNote(targetKind: NoteTarget, targetId: string, text: string) {
     const profile = this.state.profile;
     if (!profile) return;
@@ -330,12 +345,16 @@ export class AppStore {
       return;
     }
     const known = new Set(index.quests.keys());
-    const toMark = questsToMark(snapshot, known, (id) => isQuestDone(this.state.data, id));
+    const resettable = (id: number) => hasAutomaticReset(index.quests.get(id)?.repeat);
+    const pending = questsToMark(snapshot, known, (id) => isQuestDone(this.state.data, id));
+    const toMark = pending.filter((id) => !resettable(id));
+    const doneBefore = pending.filter((id) => resettable(id) && !this.state.data.questStates.has(id));
     for (const questId of toMark) await this.repo.setQuestState(profile.id, questId, "done", "collector");
+    for (const questId of doneBefore) await this.repo.setQuestState(profile.id, questId, "todo", "collector");
     if (toMark.length > 0) {
       await this.repo.addHistory(profile.id, "collector_sync", String(toMark.length), `${toMark.length} quête(s) cochée(s) par le collecteur`);
-      await this.reloadData();
     }
+    if (toMark.length > 0 || doneBefore.length > 0) await this.reloadData();
     this.set({ collector: { kind: "ok", at, marked: toMark.length, snapshot } });
   }
 
@@ -385,6 +404,7 @@ export class AppStore {
       const profiles = await this.repo.listProfiles();
       this.set({ profiles });
       await this.reloadData();
+      await this.resetExpiredQuests();
       this.toast(`Import terminé : ${result.profiles} profil(s), ${result.rows} lignes`, "success");
     } catch (error) {
       this.toast(error instanceof Error ? error.message : String(error), "error");
