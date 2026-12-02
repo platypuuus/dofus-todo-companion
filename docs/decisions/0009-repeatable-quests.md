@@ -17,3 +17,4 @@ Demande du client : « non seulement les quetes doivent etre marqué, mais ils f
 - `repeatType` est traduit en rythme à l'import (`docs/sources.md`).
 - La série est propre à chaque profil. Elle apparaît à la première quête épinglée et disparaît avec la dernière.
 - Pas de remise à zéro automatique des quêtes cochées dans ce ticket.
+- Complément du client, 2026-12-02 : onglet « Quêtes épinglées » du catalogue, avec les quêtes épinglées puis la recherche parmi toutes les quêtes répétables.
