@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from "motion/react";
 import { getStore, useAppState } from "../app/store.ts";
 import type { CatalogQuest, Coords } from "../catalog/types.ts";
-import { isQuestDone, isQuestStarted, pinnedQuestIds, wasQuestDone } from "../domain/progress.ts";
+import { isQuestDone, isQuestStarted, pinnedQuestIds, todoListQuestIds, wasQuestDone } from "../domain/progress.ts";
 import { copyText, openExternal } from "../platform/platform.ts";
 import { formatCoords, repeatLabel, travelCommand } from "./helpers.ts";
-import { CopyIcon, DoneOnceIcon, ExternalIcon, MapPinIcon, PinIcon } from "./icons.tsx";
+import { CopyIcon, DoneOnceIcon, ExternalIcon, ListAddIcon, ListCheckIcon, MapPinIcon, PinIcon } from "./icons.tsx";
 
 export function CoordsChip({ coords, zone, compact = false }: { coords: Coords; zone?: string | null; compact?: boolean }) {
   const copy = async () => {
@@ -71,6 +71,24 @@ export function PinButton({ quest, compact = false }: { quest: CatalogQuest; com
       onClick={() => void getStore().setQuestPinned(quest.id, !pinned)}
     >
       <PinIcon />
+      {compact ? null : label}
+    </button>
+  );
+}
+
+export function TodoListButton({ quest, compact = false }: { quest: CatalogQuest; compact?: boolean }) {
+  const included = useAppState((state) => todoListQuestIds(state.data).includes(quest.id));
+  const label = included ? "Retirer de la TODO liste" : "Ajouter à la TODO liste";
+  return (
+    <button
+      type="button"
+      className={compact ? `icon-button pin-button${included ? " on" : ""}` : "btn"}
+      title={label}
+      aria-label={`${label} : ${quest.name}`}
+      aria-pressed={included}
+      onClick={() => void getStore().setQuestInTodoList(quest.id, !included)}
+    >
+      {included ? <ListCheckIcon /> : <ListAddIcon />}
       {compact ? null : label}
     </button>
   );

@@ -5,14 +5,14 @@ import { toggleMini } from "../app/window-mode.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import type { CatalogQuest } from "../catalog/types.ts";
 import { isQuestDone, isStepDone, nextStepId, questProgress, resolveSeries } from "../domain/progress.ts";
-import type { TodoItem } from "../domain/todo.ts";
+import { filterTodo, type TodoItem } from "../domain/todo.ts";
 import { closeWindow } from "../platform/platform.ts";
-import { CoordsChip, ExternalButton, PinButton, RepeatChip, StartButton } from "./common.tsx";
+import { CoordsChip, ExternalButton, PinButton, RepeatChip, StartButton, TodoListButton } from "./common.tsx";
 import { emitBurst } from "./effects.tsx";
 import { duffusLinkFor, objectiveLocation, questStartLocation, stepFocus, stepObjectives } from "./helpers.ts";
 import { BackIcon, CheckIcon, CloseIcon, ExpandIcon, UserIcon } from "./icons.tsx";
 import { collectorLabel, onDragStart } from "./TitleBar.tsx";
-import { useTodo } from "./TodoPanel.tsx";
+import { TodoFilterSelects, useTodo } from "./TodoPanel.tsx";
 
 const slide = { type: "spring", stiffness: 380, damping: 34 } as const;
 
@@ -22,9 +22,9 @@ export function MiniView() {
   const openQuestId = useAppState((state) => state.openQuestId);
   const index = useAppState((state) => state.index);
   const openQuest = openQuestId !== null ? index?.quests.get(openQuestId) : undefined;
-  const items = useTodo()
-    .filter((item) => item.ready)
-    .slice(0, 3);
+  const filters = useAppState((state) => state.filters);
+  const all = useTodo();
+  const items = filterTodo(all, { ...filters, includeBlocked: false }).slice(0, 3);
   const label = collectorLabel(collector);
   return (
     <div className="mini">
@@ -47,6 +47,11 @@ export function MiniView() {
           <CloseIcon />
         </button>
       </header>
+      {openQuest ? null : (
+        <div className="filters">
+          <TodoFilterSelects items={all} />
+        </div>
+      )}
       <AnimatePresence mode="wait" initial={false}>
         {openQuest && index ? (
           <motion.div
@@ -66,7 +71,7 @@ export function MiniView() {
                 <MiniCard key={`${item.questId}-${item.stepId}`} item={item} />
               ))}
             </AnimatePresence>
-            {items.length === 0 ? <div className="empty small">Aucune étape prête.</div> : null}
+            {items.length === 0 ? <div className="empty small">{filters.seriesId || filters.subAreaId !== null ? "Rien de prêt avec ces filtres." : "Aucune étape prête."}</div> : null}
           </motion.div>
         )}
       </AnimatePresence>
@@ -105,9 +110,10 @@ function MiniCard({ item }: { item: TodoItem }) {
       <div className="mini-open" role="button" tabIndex={0} title="Lire la quête" onClick={() => store.openQuest(item.questId)} onKeyDown={(event) => event.key === "Enter" && store.openQuest(item.questId)}>
         <div className="q">{quest.name}</div>
         <div className="s">{focus.text || step.name}</div>
-        <div className="chips" onClick={(event) => event.stopPropagation()}>
+        <div className="chips" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
           {focus.location ? <CoordsChip coords={focus.location.coords} compact /> : null}
           {focus.npc ? <span className="chip">{focus.npc}</span> : null}
+          <TodoListButton quest={quest} compact />
         </div>
       </div>
     </motion.div>
@@ -132,6 +138,7 @@ function MiniQuest({ quest, index }: { quest: CatalogQuest; index: CatalogIndex 
       <div className="chips">
         <RepeatChip quest={quest} />
         <PinButton quest={quest} compact />
+        <TodoListButton quest={quest} compact />
         <StartButton quest={quest} small />
         {start?.npc ? (
           <span className="chip">

@@ -7,7 +7,7 @@ import { splitUnverified } from "../domain/criterion.ts";
 import { questCriterion, questPrerequisites } from "../domain/prerequisites.ts";
 import { isQuestDone, isStepDone, questProgress, resolveSeries, sharedSeriesIds } from "../domain/progress.ts";
 import { noteKey, type ProfileData } from "../domain/user-types.ts";
-import { CoordsChip, ExternalButton, PinButton, RepeatChip, StartButton } from "./common.tsx";
+import { CoordsChip, ExternalButton, PinButton, RepeatChip, StartButton, TodoListButton } from "./common.tsx";
 import { emitBurst, ProgressRing } from "./effects.tsx";
 import { duffusLinkFor, mapImage, objectiveLocation, questStartLocation, stepObjectives } from "./helpers.ts";
 import { CheckIcon, CloseIcon, UserIcon } from "./icons.tsx";
@@ -80,6 +80,7 @@ function SheetContent({ quest, index, data }: { quest: CatalogQuest; index: Cata
           {duffus ? <ExternalButton url={duffus.url} label={duffus.label} /> : null}
           {done && source === "collector" ? <span className="chip accent">cochée par le collecteur</span> : null}
           <StartButton quest={quest} />
+          <TodoListButton quest={quest} />
           <PinButton quest={quest} />
           <RepeatChip quest={quest} />
           {quest.isEvent ? <span className="chip gold">événement</span> : null}

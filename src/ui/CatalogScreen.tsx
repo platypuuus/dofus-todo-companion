@@ -2,14 +2,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { getStore, useAppState } from "../app/store.ts";
 import type { CatalogQuest, CatalogSeries, RepeatKind } from "../catalog/types.ts";
-import { customSeriesAsCatalog, isQuestDone, isRepeatableSeries, pinnedQuestIds, seriesProgress } from "../domain/progress.ts";
+import { customSeriesAsCatalog, isAutomaticSeries, isQuestDone, pinnedQuestIds, seriesProgress, todoListQuestIds } from "../domain/progress.ts";
 import { normalizeText } from "./text.ts";
-import { PinButton, RepeatChip } from "./common.tsx";
+import { PinButton, RepeatChip, TodoListButton } from "./common.tsx";
 import { ProgressRing } from "./effects.tsx";
 import { dofusIcon, repeatLabel } from "./helpers.ts";
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, CloseIcon, PlusIcon } from "./icons.tsx";
 
-type Tab = "duffus" | "nowel" | "category" | "achievement" | "pinned" | "custom";
+type Tab = "duffus" | "nowel" | "category" | "achievement" | "pinned" | "todo" | "custom";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "duffus", label: "Guides Duffus" },
@@ -17,10 +17,11 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "category", label: "Catégories DofusDB" },
   { id: "achievement", label: "Succès" },
   { id: "pinned", label: "Quêtes épinglées" },
+  { id: "todo", label: "TODO liste" },
   { id: "custom", label: "Séries personnelles" },
 ];
 
-const KIND_BY_TAB: Record<Exclude<Tab, "custom" | "pinned">, CatalogSeries["kind"]> = {
+const KIND_BY_TAB: Record<Exclude<Tab, "custom" | "pinned" | "todo">, CatalogSeries["kind"]> = {
   duffus: "duffus_guide",
   nowel: "nowel_page",
   category: "dofusdb_category",
@@ -34,8 +35,8 @@ export function CatalogScreen() {
   const index = useAppState((state) => state.index)!;
   const data = useAppState((state) => state.data);
   const list = useMemo(() => {
-    if (tab === "custom") return data.customSeries.filter((series) => !isRepeatableSeries(series.id)).map(customSeriesAsCatalog);
-    if (tab === "pinned") return [];
+    if (tab === "custom") return data.customSeries.filter((series) => !isAutomaticSeries(series.id)).map(customSeriesAsCatalog);
+    if (tab === "pinned" || tab === "todo") return [];
     const kind = KIND_BY_TAB[tab];
     const needle = normalizeText(deferred);
     return index.catalog.series.filter((series) => series.kind === kind && (!needle || normalizeText(`${series.name} ${series.parentLabel ?? ""}`).includes(needle)));
@@ -60,11 +61,12 @@ export function CatalogScreen() {
             </button>
           ))}
         </div>
-        {tab !== "custom" ? <input className="search" placeholder={tab === "pinned" ? "Rechercher une quête répétable…" : "Rechercher une série…"} value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
+        {tab !== "custom" ? <input className="search" placeholder={tab === "pinned" ? "Rechercher une quête répétable…" : tab === "todo" ? "Rechercher une quête…" : "Rechercher une série…"} value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
       </div>
       <div className="panel-body" style={{ padding: "4px 16px 20px" }}>
         {tab === "custom" ? <CustomSeriesManager /> : null}
         {tab === "pinned" ? <PinnedQuests query={deferred} /> : null}
+        {tab === "todo" ? <TodoListQuests query={deferred} /> : null}
         {tab === "nowel" && index.catalog.meta.sources.some((source) => source.name === "dofuspourlesnoobs.com") ? (
           <p className="small muted">Liste lue sur dofuspourlesnoobs.com. La page lue décrivait l'édition close le 06 janvier 2026 ; relancer l'import pour l'édition suivante.</p>
         ) : null}
@@ -79,7 +81,7 @@ export function CatalogScreen() {
             </div>
           </div>
         ))}
-        {list.length === 0 && tab !== "custom" && tab !== "pinned" ? <div className="empty">Aucune série ne correspond.</div> : null}
+        {list.length === 0 && tab !== "custom" && tab !== "pinned" && tab !== "todo" ? <div className="empty">Aucune série ne correspond.</div> : null}
       </div>
     </section>
   );
@@ -89,7 +91,7 @@ const REPEAT_KINDS: RepeatKind[] = ["daily", "weekly", "almanax", "special"];
 
 const PAGE_SIZE = 60;
 
-function RepeatableRow({ quest }: { quest: CatalogQuest }) {
+function QuestResultRow({ quest }: { quest: CatalogQuest }) {
   const store = getStore();
   const index = useAppState((state) => state.index)!;
   const done = useAppState((state) => isQuestDone(state.data, quest.id));
@@ -101,6 +103,35 @@ function RepeatableRow({ quest }: { quest: CatalogQuest }) {
       {done ? <span className="chip accent">faite</span> : null}
       <RepeatChip quest={quest} />
       <PinButton quest={quest} compact />
+      <TodoListButton quest={quest} compact />
+    </div>
+  );
+}
+
+function TodoListQuests({ query }: { query: string }) {
+  const index = useAppState((state) => state.index)!;
+  const data = useAppState((state) => state.data);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const included = todoListQuestIds(data).flatMap((id) => index.quests.get(id) ?? []);
+  const needle = normalizeText(query);
+  const quests = index.catalog.quests.filter((quest) => !needle || normalizeText(quest.name).includes(needle));
+  return (
+    <div>
+      <div className="eyebrow group-title">TODO liste ({included.length})</div>
+      {included.length === 0 ? <p className="small muted">La liste est vide. Ajoute une quête ci-dessous.</p> : null}
+      {included.map((quest) => (
+        <QuestResultRow key={quest.id} quest={quest} />
+      ))}
+      <div className="eyebrow group-title">Toutes les quêtes ({quests.length})</div>
+      {quests.slice(0, limit).map((quest) => (
+        <QuestResultRow key={quest.id} quest={quest} />
+      ))}
+      {quests.length === 0 ? <div className="empty">Aucune quête ne correspond.</div> : null}
+      {quests.length > limit ? (
+        <button type="button" className="btn small" style={{ marginTop: 8 }} onClick={() => setLimit(limit + PAGE_SIZE)}>
+          Afficher plus ({quests.length - limit} restantes)
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -124,7 +155,7 @@ function PinnedQuests({ query }: { query: string }) {
       <div className="eyebrow group-title">Quêtes épinglées ({pinned.length})</div>
       {pinned.length === 0 ? <p className="small muted">Aucune quête épinglée. Épingle une quête ci-dessous pour l'ajouter à la série « Quêtes répétables ».</p> : null}
       {pinned.map((quest) => (
-        <RepeatableRow key={quest.id} quest={quest} />
+        <QuestResultRow key={quest.id} quest={quest} />
       ))}
       <div className="eyebrow group-title">Toutes les quêtes répétables ({quests.length})</div>
       <div className="row" style={{ marginBottom: 8 }}>
@@ -138,7 +169,7 @@ function PinnedQuests({ query }: { query: string }) {
         ))}
       </div>
       {quests.slice(0, limit).map((quest) => (
-        <RepeatableRow key={quest.id} quest={quest} />
+        <QuestResultRow key={quest.id} quest={quest} />
       ))}
       {quests.length === 0 ? <div className="empty">Aucune quête ne correspond.</div> : null}
       {quests.length > limit ? (
@@ -198,7 +229,7 @@ function CustomSeriesManager() {
           Nouvelle série
         </button>
       </div>
-      {data.customSeries.filter((series) => !isRepeatableSeries(series.id)).map((series) => (
+      {data.customSeries.filter((series) => !isAutomaticSeries(series.id)).map((series) => (
         <div key={series.id} className="result-row" style={{ marginTop: 6 }}>
           <span className="grow">
             <strong>{series.name}</strong> <span className="muted small">· {series.questIds.length} quêtes</span>

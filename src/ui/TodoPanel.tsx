@@ -4,7 +4,7 @@ import { getStore, useAppState } from "../app/store.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { resolveSeries } from "../domain/progress.ts";
 import { computeTodo, describeBlock, filterTodo, type TodoItem } from "../domain/todo.ts";
-import { CoordsChip, RepeatChip } from "./common.tsx";
+import { CoordsChip, RepeatChip, TodoListButton } from "./common.tsx";
 import { emitBurst } from "./effects.tsx";
 import { formatTime, stepFocus, zoneName } from "./helpers.ts";
 import { CheckIcon, LockIcon, MapPinIcon, ShareIcon, UserIcon, WarnIcon } from "./icons.tsx";
@@ -23,6 +23,37 @@ const flyOut = {
   exit: { opacity: 0, x: 60, y: -50, rotate: 6, scale: 0.85, filter: "blur(2px)" },
 };
 
+export function TodoFilterSelects({ items: all }: { items: TodoItem[] }) {
+  const store = getStore();
+  const index = useAppState((state) => state.index)!;
+  const data = useAppState((state) => state.data);
+  const filters = useAppState((state) => state.filters);
+  const zones = useMemo(() => {
+    const ids = [...new Set([...all.map((item) => item.subAreaId), filters.subAreaId].filter((id): id is number => id !== null))];
+    return ids.map((id) => ({ id, name: zoneName(index, id) ?? `#${id}` })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [all, index, filters.subAreaId]);
+  return (
+    <>
+      <select value={filters.seriesId ?? ""} onChange={(event) => store.setFilters({ seriesId: event.target.value || null })} aria-label="Filtrer par série">
+        <option value="">Toutes les séries</option>
+        {data.followed.map((followed) => (
+          <option key={followed.seriesId} value={followed.seriesId}>
+            {resolveSeries(index, data, followed.seriesId)?.name ?? followed.seriesId}
+          </option>
+        ))}
+      </select>
+      <select value={filters.subAreaId ?? ""} onChange={(event) => store.setFilters({ subAreaId: event.target.value ? Number(event.target.value) : null })} aria-label="Filtrer par zone">
+        <option value="">Toutes les zones</option>
+        {zones.map((zone) => (
+          <option key={zone.id} value={zone.id}>
+            {zone.name}
+          </option>
+        ))}
+      </select>
+    </>
+  );
+}
+
 export function TodoPanel() {
   const store = getStore();
   const index = useAppState((state) => state.index)!;
@@ -33,10 +64,6 @@ export function TodoPanel() {
   const visible = filterTodo(all, filters);
   const ready = visible.filter((item) => item.ready).slice(0, 5);
   const blocked = filters.includeBlocked ? visible.filter((item) => !item.ready).slice(0, 8) : [];
-  const zones = useMemo(() => {
-    const ids = [...new Set(all.map((item) => item.subAreaId).filter((id): id is number => id !== null))];
-    return ids.map((id) => ({ id, name: zoneName(index, id) ?? `#${id}` })).sort((a, b) => a.name.localeCompare(b.name));
-  }, [all, index]);
   const blockedCount = all.filter((item) => !item.ready).length;
   return (
     <aside className="panel">
@@ -45,22 +72,7 @@ export function TodoPanel() {
         <span className="small muted">{all.filter((item) => item.ready).length} prêtes</span>
       </div>
       <div className="filters">
-        <select value={filters.seriesId ?? ""} onChange={(event) => store.setFilters({ seriesId: event.target.value || null })} aria-label="Filtrer par série">
-          <option value="">Toutes les séries</option>
-          {data.followed.map((followed) => (
-            <option key={followed.seriesId} value={followed.seriesId}>
-              {resolveSeries(index, data, followed.seriesId)?.name ?? followed.seriesId}
-            </option>
-          ))}
-        </select>
-        <select value={filters.subAreaId ?? ""} onChange={(event) => store.setFilters({ subAreaId: event.target.value ? Number(event.target.value) : null })} aria-label="Filtrer par zone">
-          <option value="">Toutes les zones</option>
-          {zones.map((zone) => (
-            <option key={zone.id} value={zone.id}>
-              {zone.name}
-            </option>
-          ))}
-        </select>
+        <TodoFilterSelects items={all} />
         <button type="button" className={`chip${filters.includeBlocked ? " danger" : ""}`} onClick={() => store.setFilters({ includeBlocked: !filters.includeBlocked })}>
           <LockIcon />
           Bloquées ({blockedCount})
@@ -140,6 +152,7 @@ function TodoCard({ item, rank, index }: { item: TodoItem; rank: number | null; 
         </div>
       ) : null}
       <div className="todo-meta">
+        <TodoListButton quest={quest} compact />
         <RepeatChip quest={quest} />
         {focus.location ? <CoordsChip coords={focus.location.coords} zone={focus.location.zone} /> : null}
         {focus.npc ? (

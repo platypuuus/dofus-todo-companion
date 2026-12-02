@@ -4,12 +4,12 @@ import { getStore, useAppState } from "../app/store.ts";
 import { questSubAreaId } from "../catalog/catalog-index.ts";
 import type { CatalogSeries, SeriesChapter } from "../catalog/types.ts";
 import { isQuestEntry } from "../catalog/types.ts";
-import { chapterProgress, isQuestDone, isQuestStarted, isRepeatableSeries, questProgress, resolveSeries, resolveSeriesQuestIds, seriesProgress, sharedSeriesIds } from "../domain/progress.ts";
+import { chapterProgress, isQuestDone, isAutomaticSeries, isQuestStarted, isTodoList, questProgress, resolveSeries, resolveSeriesQuestIds, seriesProgress, sharedSeriesIds } from "../domain/progress.ts";
 import { isQuestBlocked } from "../domain/prerequisites.ts";
 import { noteKey, type ProfileData } from "../domain/user-types.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { CountUp, Particles, ProgressRing } from "./effects.tsx";
-import { ExternalButton, PinButton, RepeatChip, Toggle } from "./common.tsx";
+import { ExternalButton, PinButton, RepeatChip, TodoListButton, Toggle } from "./common.tsx";
 import { dofusIcon, seriesKindLabel, zoneName } from "./helpers.ts";
 import { CheckIcon, ChevronIcon, ExternalIcon, ShareIcon } from "./icons.tsx";
 import { openExternal } from "../platform/platform.ts";
@@ -71,9 +71,9 @@ export function SeriesView() {
                       </select>
                     </label>
                   ) : null}
-                  {isRepeatableSeries(seriesId) ? (
+                  {isAutomaticSeries(seriesId) ? (
                     <button type="button" className="btn ghost" onClick={() => void store.deleteCustomSeries(seriesId)}>
-                      Tout désépingler
+                      {isTodoList(seriesId) ? "Vider la liste" : "Tout désépingler"}
                     </button>
                   ) : (
                     <button type="button" className="btn ghost" onClick={() => void store.unfollowSeries(seriesId)}>
@@ -264,6 +264,7 @@ function QuestRow({ questId, index, data, series }: { questId: number; index: Ca
         )}
       </button>
       <PinButton quest={quest} compact />
+      <TodoListButton quest={quest} compact />
     </div>
   );
 }

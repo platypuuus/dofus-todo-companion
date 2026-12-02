@@ -1528,3 +1528,20 @@ button.chip:hover {
   display: inline-flex;
   color: var(--gold);
 }
+
+.mini .filters {
+  flex-wrap: nowrap;
+  padding: 4px 6px 0;
+}
+
+.mini .filters select {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+
+.mini .chips .icon-button,
+.todo-meta .icon-button {
+  width: 24px;
+  height: 24px;
+}

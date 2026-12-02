@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { fetchCollector, matchProfile, questsToMark, type CollectorSnapshot, type FetchLike } from "../collector/collector.ts";
-import { isQuestDone, isQuestStarted, pinnedQuestIds, REPEATABLE_SERIES_NAME, repeatableSeriesId, wasQuestDone } from "../domain/progress.ts";
+import { isQuestDone, isQuestStarted, pinnedQuestIds, REPEATABLE_SERIES_NAME, repeatableSeriesId, TODO_LIST_NAME, todoListId, todoListQuestIds, wasQuestDone } from "../domain/progress.ts";
 import { expiredQuestIds, hasAutomaticReset } from "../domain/repeat-reset.ts";
 import { DEFAULT_FILTERS, type TodoFilters } from "../domain/todo.ts";
 import {
@@ -78,6 +78,7 @@ export class AppStore {
   };
   private listeners = new Set<() => void>();
   private toastId = 0;
+  private listQueue: Promise<void> = Promise.resolve();
   private readonly deps: StoreDeps;
 
   constructor(deps: StoreDeps) {
@@ -133,10 +134,14 @@ export class AppStore {
     const profile = this.state.profile;
     if (!profile) return;
     const data = await this.repo.loadProfileData(profile.id, this.deps.today());
-    this.set({ data });
+    if (this.state.profile?.id === profile.id) this.set({ data });
   }
 
-  async selectProfile(profileId: string) {
+  selectProfile(profileId: string): Promise<void> {
+    return this.enqueue(() => this.activateProfile(profileId));
+  }
+
+  private async activateProfile(profileId: string) {
     const profile = this.state.profiles.find((entry) => entry.id === profileId);
     if (!profile) return;
     const data = await this.repo.loadProfileData(profile.id, this.deps.today());
@@ -148,6 +153,7 @@ export class AppStore {
       selectedSeriesId: data.followed[0]?.seriesId ?? null,
       openQuestId: null,
       lastStepId: null,
+      filters: { ...this.state.filters, seriesId: null, subAreaId: null },
       collector: { kind: "idle" },
     });
     await this.resetExpiredQuests();
@@ -192,6 +198,7 @@ export class AppStore {
     const profile = this.state.profile;
     if (!profile) return;
     await this.repo.unfollowSeries(profile.id, seriesId);
+    if (this.state.filters.seriesId === seriesId) this.setFilters({ seriesId: null });
     await this.repo.addHistory(profile.id, "series_removed", seriesId, this.seriesName(seriesId));
     await this.reloadData();
     if (this.state.selectedSeriesId === seriesId) this.set({ selectedSeriesId: this.state.data.followed[0]?.seriesId ?? null });
@@ -230,20 +237,37 @@ export class AppStore {
     if (this.state.selectedSeriesId === seriesId) this.set({ selectedSeriesId: this.state.data.followed[0]?.seriesId ?? null });
   }
 
-  async setQuestPinned(questId: number, pinned: boolean) {
+  setQuestPinned(questId: number, pinned: boolean): Promise<void> {
+    return this.enqueue(async () => {
+      const profile = this.state.profile;
+      if (!profile || (pinned && !this.state.index?.quests.get(questId)?.repeat)) return;
+      await this.updateAutomaticSeries(repeatableSeriesId(profile.id), REPEATABLE_SERIES_NAME, pinnedQuestIds(this.state.data), questId, pinned);
+    });
+  }
+
+  setQuestInTodoList(questId: number, included: boolean): Promise<void> {
+    return this.enqueue(async () => {
+      const profile = this.state.profile;
+      if (!profile || !this.state.index?.quests.has(questId)) return;
+      await this.updateAutomaticSeries(todoListId(profile.id), TODO_LIST_NAME, todoListQuestIds(this.state.data), questId, included);
+    });
+  }
+
+  private enqueue(task: () => Promise<void>): Promise<void> {
+    const result = this.listQueue.then(task);
+    this.listQueue = result.catch(() => undefined);
+    return result;
+  }
+
+  private async updateAutomaticSeries(seriesId: string, name: string, current: number[], questId: number, included: boolean) {
     const profile = this.state.profile;
-    const quest = this.state.index?.quests.get(questId);
-    if (!profile || !quest) return;
-    if (pinned && quest.repeat === null) return;
-    const current = pinnedQuestIds(this.state.data);
-    if (current.includes(questId) === pinned) return;
-    const questIds = pinned ? [...current, questId] : current.filter((id) => id !== questId);
-    const seriesId = repeatableSeriesId(profile.id);
+    if (!profile || current.includes(questId) === included) return;
+    const questIds = included ? [...current, questId] : current.filter((id) => id !== questId);
     if (questIds.length === 0) {
       await this.deleteCustomSeries(seriesId);
       return;
     }
-    await this.repo.saveCustomSeries({ id: seriesId, profileId: profile.id, name: REPEATABLE_SERIES_NAME, questIds, createdAt: this.repo.timestamp() });
+    await this.repo.saveCustomSeries({ id: seriesId, profileId: profile.id, name, questIds, createdAt: this.repo.timestamp() });
     await this.repo.followSeries(profile.id, seriesId);
     await this.reloadData();
     if (!this.state.selectedSeriesId) this.set({ selectedSeriesId: seriesId });

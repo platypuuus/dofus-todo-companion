@@ -1,6 +1,6 @@
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { catalogAsset, questStartMap } from "../catalog/catalog-index.ts";
-import { isRepeatableSeries } from "../domain/progress.ts";
+import { isRepeatableSeries, isTodoList } from "../domain/progress.ts";
 import type { CatalogMap, CatalogObjective, CatalogQuest, CatalogSeries, CatalogStep, Coords, RepeatKind } from "../catalog/types.ts";
 
 export type Location = { coords: Coords; map: CatalogMap | null; zone: string | null };
@@ -86,6 +86,7 @@ export function seriesKindLabel(series: CatalogSeries): string {
       return "Succès DofusDB";
     case "dofusdb_category":
       if (isRepeatableSeries(series.id)) return "Quêtes épinglées";
+      if (isTodoList(series.id)) return "Liste personnelle";
       return series.id.startsWith("custom:") ? "Série personnelle" : "Catégorie DofusDB";
   }
 }

@@ -73,6 +73,26 @@ export function isRepeatableSeries(seriesId: string): boolean {
   return seriesId.startsWith(REPEATABLE_SERIES_PREFIX);
 }
 
+export const TODO_LIST_NAME = "TODO liste";
+
+const TODO_LIST_PREFIX = "todolist:";
+
+export function todoListId(profileId: string): string {
+  return `${TODO_LIST_PREFIX}${profileId}`;
+}
+
+export function isTodoList(seriesId: string): boolean {
+  return seriesId.startsWith(TODO_LIST_PREFIX);
+}
+
+export function isAutomaticSeries(seriesId: string): boolean {
+  return isRepeatableSeries(seriesId) || isTodoList(seriesId);
+}
+
+export function todoListQuestIds(data: ProfileData): number[] {
+  return data.customSeries.find((entry) => isTodoList(entry.id))?.questIds ?? [];
+}
+
 export function pinnedQuestIds(data: ProfileData): number[] {
   return data.customSeries.find((entry) => isRepeatableSeries(entry.id))?.questIds ?? [];
 }

@@ -83,6 +83,22 @@ describe("app store", () => {
     expect(store.getState().selectedSeriesId).toBeNull();
   });
 
+  it("adds any quest to the TODO list series, even with rapid clicks", async () => {
+    const store = await createStore(null);
+    const seriesId = `todolist:${store.getState().profile!.id}`;
+    await Promise.all([store.setQuestInTodoList(900001, true), store.setQuestInTodoList(900004, true), store.setQuestPinned(900004, true)]);
+    const list = () => store.getState().data.customSeries.find((entry) => entry.id === seriesId);
+    expect(list()).toMatchObject({ name: "TODO liste", questIds: [900001, 900004] });
+    expect(store.getState().data.followed).toHaveLength(2);
+    store.setFilters({ seriesId, subAreaId: 900501 });
+    await Promise.all([store.setQuestInTodoList(900001, false), store.setQuestInTodoList(900004, false)]);
+    expect(list()).toBeUndefined();
+    expect(store.getState().filters.seriesId).toBeNull();
+    expect(store.getState().data.followed).toHaveLength(1);
+    await store.createProfile("moc_Other");
+    expect(store.getState().filters.subAreaId).toBeNull();
+  });
+
   it("exports and imports", async () => {
     const store = await createStore(null);
     await store.setQuestDone(900004, true);

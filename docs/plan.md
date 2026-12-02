@@ -202,6 +202,8 @@ Pour le profil sélectionné et ses séries suivies :
 
 20. T20 – Prérequis « quête commencée » et symbole « déjà faite » (décision 0011). En attente de validation.
 
+21. T21 – Mode mini : choix de la série et de la zone. TODO liste : toute quête ajoutable en un clic, série automatique (décision 0012). En attente de validation.
+
 Chaque ticket se termine par un `/harness:checkpoint` et un arrêt pour validation.
 
 ## Données fictives restant en place

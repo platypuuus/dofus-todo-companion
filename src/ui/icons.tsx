@@ -20,6 +20,18 @@ export const DoneOnceIcon = () => (
     <path d="M8.5 12.5l2.5 2.5 4.5-5" />
   </Svg>
 );
+export const ListAddIcon = () => (
+  <Svg>
+    <path d="M4 6h14M4 12h9M4 18h6" />
+    <path d="M17 13v8M13 17h8" />
+  </Svg>
+);
+export const ListCheckIcon = () => (
+  <Svg>
+    <path d="M4 6h14M4 12h9M4 18h6" />
+    <path d="M13 17l3 3 5-6" />
+  </Svg>
+);
 export const PinIcon = () => (
   <Svg>
     <path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z" />
