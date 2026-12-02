@@ -5,6 +5,7 @@ const done = new Set([900001]);
 const context = (level: number | null) => ({
   level,
   isQuestDone: (id: number) => done.has(id),
+  isQuestStarted: (id: number) => done.has(id),
   questName: (id: number) => `moc_Quest${id}`,
 });
 
@@ -19,7 +20,7 @@ describe("criterion", () => {
     const blocked = evaluateCriterion("Qf=900002&PL>19", context(5));
     expect(blocked.state).toBe("blocked");
     expect(blocked.reasons).toEqual([
-      { kind: "quest", questId: 900002, name: "moc_Quest900002" },
+      { kind: "quest", questId: 900002, name: "moc_Quest900002", start: false },
       { kind: "level", required: "20" },
     ]);
   });

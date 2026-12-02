@@ -3,10 +3,11 @@ import { useRef } from "react";
 import { getStore, useAppState } from "../app/store.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import type { CatalogQuest } from "../catalog/types.ts";
-import { evaluateCriterion, splitUnverified } from "../domain/criterion.ts";
-import { isQuestDone, isStepDone, questProgress, resolveSeries, sharedSeriesIds, wasQuestDone } from "../domain/progress.ts";
+import { splitUnverified } from "../domain/criterion.ts";
+import { questCriterion, questPrerequisites } from "../domain/prerequisites.ts";
+import { isQuestDone, isStepDone, questProgress, resolveSeries, sharedSeriesIds } from "../domain/progress.ts";
 import { noteKey, type ProfileData } from "../domain/user-types.ts";
-import { CoordsChip, ExternalButton, PinButton, RepeatChip } from "./common.tsx";
+import { CoordsChip, ExternalButton, PinButton, RepeatChip, StartButton } from "./common.tsx";
 import { emitBurst, ProgressRing } from "./effects.tsx";
 import { duffusLinkFor, mapImage, objectiveLocation, questStartLocation, stepObjectives } from "./helpers.ts";
 import { CheckIcon, CloseIcon, UserIcon } from "./icons.tsx";
@@ -50,11 +51,8 @@ function SheetContent({ quest, index, data }: { quest: CatalogQuest; index: Cata
   const series = selectedSeriesId ? resolveSeries(index, data, selectedSeriesId) : null;
   const duffus = duffusLinkFor(index, quest, series);
   const memberOf = sharedSeriesIds(index, data, quest.id);
-  const criterion = evaluateCriterion(quest.criterion, {
-    level,
-    isQuestDone: (id) => wasQuestDone(data, id),
-    questName: (id) => index.quests.get(id)?.name ?? `#${id}`,
-  });
+  const criterion = questCriterion(index, data, quest, level);
+  const prerequisites = questPrerequisites(index, data, quest, level);
   const unverified = splitUnverified(criterion.reasons, level === null ? quest.levelMin : null);
   const source = data.questStates.get(quest.id)?.source;
   const note = data.notes.get(noteKey("quest", quest.id))?.text ?? "";
@@ -81,6 +79,7 @@ function SheetContent({ quest, index, data }: { quest: CatalogQuest; index: Cata
           </button>
           {duffus ? <ExternalButton url={duffus.url} label={duffus.label} /> : null}
           {done && source === "collector" ? <span className="chip accent">cochée par le collecteur</span> : null}
+          <StartButton quest={quest} />
           <PinButton quest={quest} />
           <RepeatChip quest={quest} />
           {quest.isEvent ? <span className="chip gold">événement</span> : null}
@@ -95,12 +94,12 @@ function SheetContent({ quest, index, data }: { quest: CatalogQuest; index: Cata
         {criterion.state !== "ok" || unverified.level !== null || quest.prerequisiteQuestIds.length > 0 ? (
           <>
             <div className="eyebrow section-title" style={{ marginTop: 0 }}>Conditions</div>
-            {quest.prerequisiteQuestIds.map((id) => (
+            {prerequisites.map(({ questId: id, start: startOnly, met }) => (
               <button type="button" key={id} className="row small" style={{ marginBottom: 4 }} onClick={() => store.openQuest(id)}>
-                <span className={`status-icon${wasQuestDone(data, id) ? " done" : " blocked"}`} style={{ width: 18, height: 18 }}>
-                  {wasQuestDone(data, id) ? <CheckIcon /> : null}
+                <span className={`status-icon${met ? " done" : " blocked"}`} style={{ width: 18, height: 18 }}>
+                  {met ? <CheckIcon /> : null}
                 </span>
-                <span>Prérequis : {index.quests.get(id)?.name ?? `#${id}`}</span>
+                <span>{startOnly ? "À commencer" : "Prérequis"} : {index.quests.get(id)?.name ?? `#${id}`}</span>
               </button>
             ))}
             {criterion.state === "blocked"

@@ -53,7 +53,8 @@ describe("app store", () => {
     await store.linkCollectorCharacter();
     expect(store.getState().profile).toMatchObject({ characterServer: "moc_Server", characterName: "moc_Character" });
     expect(store.getState().collector).toMatchObject({ kind: "ok", marked: 1 });
-    expect(store.getState().data.questStates.get(900004)).toMatchObject({ status: "todo", source: "collector" });
+    expect(store.getState().data.questStates.has(900004)).toBe(false);
+    expect(store.getState().data.doneOnce.has(900004)).toBe(true);
     await store.createProfile("moc_Other");
     await store.syncCollector();
     expect(store.getState().collector.kind).toBe("no_character");

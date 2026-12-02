@@ -13,6 +13,13 @@ export const CheckIcon = () => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </Svg>
 );
+export const DoneOnceIcon = () => (
+  <Svg>
+    <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+    <path d="M20 3v4h-4" />
+    <path d="M8.5 12.5l2.5 2.5 4.5-5" />
+  </Svg>
+);
 export const PinIcon = () => (
   <Svg>
     <path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z" />

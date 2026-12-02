@@ -1,12 +1,13 @@
 export type CriterionContext = {
   level: number | null;
   isQuestDone: (questId: number) => boolean;
+  isQuestStarted: (questId: number) => boolean;
   questName: (questId: number) => string;
 };
 
 export type CriterionReason =
   | { kind: "level"; required: string }
-  | { kind: "quest"; questId: number; name: string }
+  | { kind: "quest"; questId: number; name: string; start: boolean }
   | { kind: "unknown"; term: string };
 
 export type CriterionResult = { state: "ok" | "blocked" | "unknown"; reasons: CriterionReason[] };
@@ -101,6 +102,13 @@ function evaluateTerm(text: string, context: CriterionContext): CriterionResult 
     const required = operator === ">" ? `${target + 1}` : operator === "<" ? `< ${target}` : `${target}`;
     return ok ? { state: "ok", reasons: [] } : { state: "blocked", reasons: [{ kind: "level", required }] };
   }
+  if (key === "Qa" && operator === "=") {
+    const questId = Number(rawValue.split(",")[0]);
+    if (Number.isNaN(questId)) return { state: "unknown", reasons: [{ kind: "unknown", term: text }] };
+    return context.isQuestStarted(questId)
+      ? { state: "ok", reasons: [] }
+      : { state: "blocked", reasons: [{ kind: "quest", questId, name: context.questName(questId), start: true }] };
+  }
   if (key === "Qf") {
     const questId = Number(rawValue.split(",")[0]);
     if (Number.isNaN(questId)) return { state: "unknown", reasons: [{ kind: "unknown", term: text }] };
@@ -108,7 +116,7 @@ function evaluateTerm(text: string, context: CriterionContext): CriterionResult 
     const ok = operator === "!" ? !done : done;
     return ok
       ? { state: "ok", reasons: [] }
-      : { state: "blocked", reasons: [{ kind: "quest", questId, name: context.questName(questId) }] };
+      : { state: "blocked", reasons: [{ kind: "quest", questId, name: context.questName(questId), start: false }] };
   }
   return { state: "unknown", reasons: [{ kind: "unknown", term: text }] };
 }

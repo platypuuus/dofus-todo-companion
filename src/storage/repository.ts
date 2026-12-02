@@ -1,4 +1,4 @@
-import type { Db, SqlValue } from "./db.ts";
+import { BACKFILL_DONE_ONCE, type Db, type SqlValue } from "./db.ts";
 import {
   DEFAULT_SETTINGS,
   noteKey,
@@ -69,7 +69,7 @@ export class Repository {
   }
 
   async deleteProfile(profileId: string): Promise<void> {
-    for (const table of ["followed_series", "custom_series", "quest_state", "step_state", "note", "history_event"]) {
+    for (const table of ["followed_series", "custom_series", "quest_state", "quest_done_once", "step_state", "note", "history_event"]) {
       await this.db.execute(`DELETE FROM ${table} WHERE profile_id = $1`, [profileId]);
     }
     await this.db.execute("DELETE FROM profile WHERE id = $1", [profileId]);
@@ -89,6 +89,7 @@ export class Repository {
       [profileId],
     );
     const steps = await this.db.select<{ step_id: number; done_at: string }>("SELECT step_id, done_at FROM step_state WHERE profile_id = $1", [profileId]);
+    const doneOnce = await this.db.select<{ quest_id: number; first_done_at: string }>("SELECT quest_id, first_done_at FROM quest_done_once WHERE profile_id = $1", [profileId]);
     const notes = await this.db.select<{ target_kind: NoteTarget; target_id: string; text: string; updated_at: string }>(
       "SELECT target_kind, target_id, text, updated_at FROM note WHERE profile_id = $1",
       [profileId],
@@ -102,6 +103,7 @@ export class Repository {
       customSeries: custom.map((row) => ({ id: row.id, profileId, name: row.name, questIds: JSON.parse(row.quest_ids) as number[], createdAt: row.created_at })),
       questStates: new Map(quests.map((row) => [row.quest_id, { profileId, questId: row.quest_id, status: row.status, source: row.source, updatedAt: row.updated_at }])),
       stepStates: new Map(steps.map((row) => [row.step_id, { profileId, stepId: row.step_id, doneAt: row.done_at }])),
+      doneOnce: new Map(doneOnce.map((row) => [row.quest_id, row.first_done_at])),
       notes: new Map(notes.map((row) => [noteKey(row.target_kind, row.target_id), { profileId, targetKind: row.target_kind, targetId: row.target_id, text: row.text, updatedAt: row.updated_at }])),
       history: history.map((row) => ({ id: row.id, profileId, at: row.at, kind: row.kind, refId: row.ref_id, label: row.label })),
     };
@@ -144,7 +146,20 @@ export class Repository {
        ON CONFLICT (profile_id, quest_id) DO UPDATE SET status = excluded.status, source = excluded.source, updated_at = excluded.updated_at`,
       [profileId, questId, status, source, state.updatedAt],
     );
+    if (status === "done") await this.markDoneOnce(profileId, questId, state.updatedAt);
     return state;
+  }
+
+  async markDoneOnce(profileId: string, questId: number, at = this.now()): Promise<void> {
+    await this.db.execute("INSERT OR IGNORE INTO quest_done_once (profile_id, quest_id, first_done_at) VALUES ($1, $2, $3)", [profileId, questId, at]);
+  }
+
+  async clearDoneOnce(profileId: string, questId: number): Promise<void> {
+    await this.db.execute("DELETE FROM quest_done_once WHERE profile_id = $1 AND quest_id = $2", [profileId, questId]);
+  }
+
+  async backfillDoneOnce(): Promise<void> {
+    await this.db.execute(BACKFILL_DONE_ONCE);
   }
 
   async clearQuestState(profileId: string, questId: number): Promise<void> {

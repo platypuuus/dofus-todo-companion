@@ -1,11 +1,12 @@
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { stepSubAreaId } from "../catalog/catalog-index.ts";
-import { evaluateCriterion, splitUnverified, type CriterionReason } from "./criterion.ts";
-import { isQuestDone, isQuestStarted, nextStepId, resolveSeriesQuestIds, wasQuestDone } from "./progress.ts";
+import { splitUnverified, type CriterionReason } from "./criterion.ts";
+import { questCriterion, questPrerequisites } from "./prerequisites.ts";
+import { isQuestDone, isQuestStarted, nextStepId, resolveSeriesQuestIds } from "./progress.ts";
 import type { ProfileData } from "./user-types.ts";
 
 export type BlockReason =
-  | { kind: "prerequisite"; questId: number; name: string }
+  | { kind: "prerequisite"; questId: number; name: string; start: boolean }
   | { kind: "level"; required: string };
 
 export type TodoItem = {
@@ -65,21 +66,17 @@ export function computeTodo({ index, data, level, lastStepId }: TodoInput): Todo
       let unverifiedLevel: number | null = null;
       let unverifiedTerms: string[] = [];
       if (!started) {
-        for (const prerequisite of quest.prerequisiteQuestIds) {
-          if (!wasQuestDone(data, prerequisite)) blockReasons.push({ kind: "prerequisite", questId: prerequisite, name: questName(index, prerequisite) });
+        for (const { questId: prerequisite, start, met } of questPrerequisites(index, data, quest, level)) {
+          if (!met) blockReasons.push({ kind: "prerequisite", questId: prerequisite, name: questName(index, prerequisite), start });
         }
         if (level !== null && level < quest.levelMin) {
           blockReasons.push({ kind: "level", required: `${quest.levelMin}` });
         }
-        const criterion = evaluateCriterion(quest.criterion, {
-          level,
-          isQuestDone: (id) => wasQuestDone(data, id),
-          questName: (id) => questName(index, id),
-        });
+        const criterion = questCriterion(index, data, quest, level);
         for (const reason of criterion.reasons as CriterionReason[]) {
           if (criterion.state === "blocked" && reason.kind === "quest") {
             if (!blockReasons.some((existingReason) => existingReason.kind === "prerequisite" && existingReason.questId === reason.questId)) {
-              blockReasons.push({ kind: "prerequisite", questId: reason.questId, name: reason.name });
+              blockReasons.push({ kind: "prerequisite", questId: reason.questId, name: reason.name, start: reason.start });
             }
           } else if (criterion.state === "blocked" && reason.kind === "level") {
             if (!blockReasons.some((existingReason) => existingReason.kind === "level")) {
@@ -139,7 +136,7 @@ export function filterTodo(items: TodoItem[], filters: TodoFilters): TodoItem[] 
 export function describeBlock(reason: BlockReason): string {
   switch (reason.kind) {
     case "prerequisite":
-      return `Prérequis : ${reason.name}`;
+      return `${reason.start ? "À commencer" : "Prérequis"} : ${reason.name}`;
     case "level":
       return `Niveau ${reason.required} requis`;
   }

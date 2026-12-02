@@ -77,6 +77,31 @@ describe("storage", () => {
     expect(await target.repo.listProfiles()).toHaveLength(1);
   });
 
+  it("upgrades a version 1 database without losing finished quests", async () => {
+    const db = sqliteDb();
+    for (const statement of MIGRATIONS[0]) await db.execute(statement);
+    await db.execute("CREATE TABLE schema_version (version INTEGER NOT NULL)");
+    await db.execute("INSERT INTO schema_version (version) VALUES (1)");
+    for (const [id, status] of [[900001, "done"], [900002, "todo"], [900003, "in_progress"]]) {
+      await db.execute("INSERT INTO quest_state VALUES ($1, $2, $3, $4, $5)", ["moc_profile", id, status, "manual", "2026-01-01"]);
+    }
+    await migrate(db);
+    const data = await new Repository(db, clock()).loadProfileData("moc_profile", "2000-01-01");
+    expect([...data.doneOnce.keys()]).toEqual([900001, 900002]);
+    expect(data.questStates.size).toBe(3);
+  });
+
+  it("accepts exports made before the done once table", async () => {
+    const { repo } = await repository();
+    const profile = await repo.createProfile("moc_Profile1");
+    await repo.setQuestState(profile.id, 900001, "done", "manual");
+    const file = JSON.parse(JSON.stringify(await exportData(repo, "moc_0.0.0", null)));
+    delete file.tables.quest_done_once;
+    const target = await repository();
+    await importData(target.repo, parseExport(JSON.stringify(file)));
+    expect((await target.repo.loadProfileData(profile.id, "2000-01-01")).doneOnce.has(900001)).toBe(true);
+  });
+
   it("rejects unknown files", () => {
     expect(() => parseExport('{"app":"moc_other"}')).toThrow();
   });

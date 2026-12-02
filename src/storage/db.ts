@@ -5,6 +5,9 @@ export interface Db {
   select<T>(sql: string, params?: SqlValue[]): Promise<T[]>;
 }
 
+export const BACKFILL_DONE_ONCE = `INSERT OR IGNORE INTO quest_done_once (profile_id, quest_id, first_done_at)
+  SELECT profile_id, quest_id, updated_at FROM quest_state WHERE status IN ('done', 'todo')`;
+
 export const MIGRATIONS: string[][] = [
   [
     `CREATE TABLE IF NOT EXISTS profile (
@@ -73,6 +76,15 @@ export const MIGRATIONS: string[][] = [
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     )`,
+  ],
+  [
+    `CREATE TABLE IF NOT EXISTS quest_done_once (
+      profile_id TEXT NOT NULL,
+      quest_id INTEGER NOT NULL,
+      first_done_at TEXT NOT NULL,
+      PRIMARY KEY (profile_id, quest_id)
+    )`,
+    BACKFILL_DONE_ONCE,
   ],
 ];
 

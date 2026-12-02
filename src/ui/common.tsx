@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from "motion/react";
 import { getStore, useAppState } from "../app/store.ts";
 import type { CatalogQuest, Coords } from "../catalog/types.ts";
-import { pinnedQuestIds } from "../domain/progress.ts";
+import { isQuestDone, isQuestStarted, pinnedQuestIds, wasQuestDone } from "../domain/progress.ts";
 import { copyText, openExternal } from "../platform/platform.ts";
 import { formatCoords, repeatLabel, travelCommand } from "./helpers.ts";
-import { CopyIcon, ExternalIcon, MapPinIcon, PinIcon } from "./icons.tsx";
+import { CopyIcon, DoneOnceIcon, ExternalIcon, MapPinIcon, PinIcon } from "./icons.tsx";
 
 export function CoordsChip({ coords, zone, compact = false }: { coords: Coords; zone?: string | null; compact?: boolean }) {
   const copy = async () => {
@@ -32,7 +32,29 @@ export function ExternalButton({ url, label, small = false }: { url: string; lab
 }
 
 export function RepeatChip({ quest }: { quest: CatalogQuest }) {
-  return quest.repeat ? <span className="chip repeat">{repeatLabel(quest.repeat)}</span> : null;
+  const doneOnce = useAppState((state) => wasQuestDone(state.data, quest.id));
+  if (!quest.repeat) return null;
+  return (
+    <span className="chip repeat" title={doneOnce ? "Déjà faite au moins une fois" : "Jamais faite"}>
+      {doneOnce ? (
+        <span className="done-once" role="img" aria-label="Déjà faite au moins une fois">
+          <DoneOnceIcon />
+        </span>
+      ) : null}
+      {repeatLabel(quest.repeat)}
+    </span>
+  );
+}
+
+export function StartButton({ quest, small = false }: { quest: CatalogQuest; small?: boolean }) {
+  const data = useAppState((state) => state.data);
+  const started = isQuestStarted(data, quest);
+  if (isQuestDone(data, quest.id) || quest.stepIds.some((id) => data.stepStates.has(id))) return null;
+  return (
+    <button type="button" className={`btn${small ? " small" : ""}`} onClick={() => void getStore().setQuestStarted(quest.id, !started)}>
+      {started ? "Annuler le début" : small ? "Commencer" : "Commencer la quête"}
+    </button>
+  );
 }
 
 export function PinButton({ quest, compact = false }: { quest: CatalogQuest; compact?: boolean }) {

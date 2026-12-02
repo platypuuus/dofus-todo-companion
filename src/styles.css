@@ -1523,3 +1523,8 @@ button.chip:hover {
   font-size: 11px;
   padding: 0 7px;
 }
+
+.done-once {
+  display: inline-flex;
+  color: var(--gold);
+}

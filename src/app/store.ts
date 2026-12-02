@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { fetchCollector, matchProfile, questsToMark, type CollectorSnapshot, type FetchLike } from "../collector/collector.ts";
-import { isQuestDone, pinnedQuestIds, REPEATABLE_SERIES_NAME, repeatableSeriesId } from "../domain/progress.ts";
+import { isQuestDone, isQuestStarted, pinnedQuestIds, REPEATABLE_SERIES_NAME, repeatableSeriesId, wasQuestDone } from "../domain/progress.ts";
 import { expiredQuestIds, hasAutomaticReset } from "../domain/repeat-reset.ts";
 import { DEFAULT_FILTERS, type TodoFilters } from "../domain/todo.ts";
 import {
@@ -272,14 +272,37 @@ export class AppStore {
         await this.repo.setQuestState(profile.id, questId, "done", "manual");
         await this.repo.addHistory(profile.id, "quest_done", String(questId), quest.name);
         this.toast(`Quête terminée : ${quest.name}`, "success");
-      } else if (!this.state.data.questStates.has(questId)) {
+      } else if (this.state.data.questStates.get(questId)?.status !== "in_progress") {
         await this.repo.setQuestState(profile.id, questId, "in_progress", "manual");
       }
       this.set({ lastStepId: stepId });
     } else {
       await this.repo.setStepDone(profile.id, stepId, false);
       await this.repo.addHistory(profile.id, "step_undone", String(stepId), quest.name);
-      if (isQuestDone(this.state.data, questId)) await this.repo.setQuestState(profile.id, questId, "in_progress", "manual");
+      if (isQuestDone(this.state.data, questId)) {
+        await this.forgetFirstCompletion(profile.id, questId);
+        await this.repo.setQuestState(profile.id, questId, "in_progress", "manual");
+      }
+    }
+    await this.reloadData();
+  }
+
+  private async forgetFirstCompletion(profileId: string, questId: number) {
+    const { questStates, doneOnce } = this.state.data;
+    const state = questStates.get(questId);
+    if (state?.status === "done" && doneOnce.get(questId) === state.updatedAt) await this.repo.clearDoneOnce(profileId, questId);
+  }
+
+  async setQuestStarted(questId: number, started: boolean) {
+    const { profile, index, data } = this.state;
+    const quest = index?.quests.get(questId);
+    if (!profile || !quest || isQuestDone(data, questId) || isQuestStarted(data, quest) === started) return;
+    if (started) {
+      await this.repo.setQuestState(profile.id, questId, "in_progress", "manual");
+      await this.repo.addHistory(profile.id, "quest_started", String(questId), quest.name);
+    } else {
+      if (quest.stepIds.some((id) => data.stepStates.has(id))) return;
+      await this.repo.clearQuestState(profile.id, questId);
     }
     await this.reloadData();
   }
@@ -292,6 +315,7 @@ export class AppStore {
       await this.repo.addHistory(profile.id, "quest_done", String(questId), this.questName(questId));
     } else {
       const quest = this.state.index?.quests.get(questId);
+      await this.forgetFirstCompletion(profile.id, questId);
       const started = quest?.stepIds.some((id) => this.state.data.stepStates.has(id));
       if (started) await this.repo.setQuestState(profile.id, questId, "in_progress", "manual");
       else await this.repo.clearQuestState(profile.id, questId);
@@ -307,7 +331,7 @@ export class AppStore {
     if (expired.length === 0) return;
     for (const questId of expired) {
       for (const stepId of index.quests.get(questId)?.stepIds ?? []) await this.repo.setStepDone(profile.id, stepId, false);
-      await this.repo.setQuestState(profile.id, questId, "todo", "manual");
+      await this.repo.clearQuestState(profile.id, questId);
     }
     await this.reloadData();
   }
@@ -348,9 +372,9 @@ export class AppStore {
     const resettable = (id: number) => hasAutomaticReset(index.quests.get(id)?.repeat);
     const pending = questsToMark(snapshot, known, (id) => isQuestDone(this.state.data, id));
     const toMark = pending.filter((id) => !resettable(id));
-    const doneBefore = pending.filter((id) => resettable(id) && !this.state.data.questStates.has(id));
+    const doneBefore = pending.filter((id) => resettable(id) && !wasQuestDone(this.state.data, id));
     for (const questId of toMark) await this.repo.setQuestState(profile.id, questId, "done", "collector");
-    for (const questId of doneBefore) await this.repo.setQuestState(profile.id, questId, "todo", "collector");
+    for (const questId of doneBefore) await this.repo.markDoneOnce(profile.id, questId);
     if (toMark.length > 0) {
       await this.repo.addHistory(profile.id, "collector_sync", String(toMark.length), `${toMark.length} quête(s) cochée(s) par le collecteur`);
     }

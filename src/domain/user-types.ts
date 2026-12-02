@@ -22,7 +22,7 @@ export type NoteTarget = "quest" | "step" | "series";
 
 export type Note = { profileId: string; targetKind: NoteTarget; targetId: string; text: string; updatedAt: string };
 
-export type HistoryKind = "step_done" | "step_undone" | "quest_done" | "quest_undone" | "series_added" | "series_removed" | "collector_sync";
+export type HistoryKind = "step_done" | "step_undone" | "quest_started" | "quest_done" | "quest_undone" | "series_added" | "series_removed" | "collector_sync";
 
 export type HistoryEvent = { id: number; profileId: string; at: string; kind: HistoryKind; refId: string; label: string };
 
@@ -47,6 +47,7 @@ export type ProfileData = {
   customSeries: CustomSeries[];
   questStates: Map<number, QuestState>;
   stepStates: Map<number, StepState>;
+  doneOnce: Map<number, string>;
   notes: Map<string, Note>;
   history: HistoryEvent[];
 };
@@ -56,5 +57,5 @@ export function noteKey(targetKind: NoteTarget, targetId: string | number): stri
 }
 
 export function emptyProfileData(): ProfileData {
-  return { followed: [], customSeries: [], questStates: new Map(), stepStates: new Map(), notes: new Map(), history: [] };
+  return { followed: [], customSeries: [], questStates: new Map(), stepStates: new Map(), doneOnce: new Map(), notes: new Map(), history: [] };
 }

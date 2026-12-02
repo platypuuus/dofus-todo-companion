@@ -1,7 +1,9 @@
 import type { SqlValue } from "./db.ts";
 import type { Repository } from "./repository.ts";
 
-export const EXPORT_TABLES = ["profile", "followed_series", "custom_series", "quest_state", "step_state", "note", "history_event"] as const;
+export const EXPORT_TABLES = ["profile", "followed_series", "custom_series", "quest_state", "quest_done_once", "step_state", "note", "history_event"] as const;
+
+const OPTIONAL_TABLES: readonly string[] = ["quest_done_once"];
 
 export type ExportTable = (typeof EXPORT_TABLES)[number];
 
@@ -18,6 +20,7 @@ const ALLOWED_COLUMNS: Record<ExportTable, string[]> = {
   followed_series: ["profile_id", "series_id", "priority", "added_at"],
   custom_series: ["id", "profile_id", "name", "quest_ids", "created_at"],
   quest_state: ["profile_id", "quest_id", "status", "source", "updated_at"],
+  quest_done_once: ["profile_id", "quest_id", "first_done_at"],
   step_state: ["profile_id", "step_id", "done_at"],
   note: ["profile_id", "target_kind", "target_id", "text", "updated_at"],
   history_event: ["profile_id", "at", "kind", "ref_id", "label"],
@@ -42,6 +45,7 @@ export function parseExport(text: string): ExportFile {
     throw new Error("Fichier d'export non reconnu");
   }
   for (const table of EXPORT_TABLES) {
+    if (data.tables[table] === undefined && OPTIONAL_TABLES.includes(table)) data.tables[table] = [];
     if (!Array.isArray(data.tables[table])) throw new Error(`Table manquante dans l'export : ${table}`);
   }
   return data as ExportFile;
@@ -60,5 +64,6 @@ export async function importData(repository: Repository, file: ExportFile): Prom
       rows++;
     }
   }
+  await repository.backfillDoneOnce();
   return { profiles: file.tables.profile.length, rows };
 }

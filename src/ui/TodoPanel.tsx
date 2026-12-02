@@ -203,6 +203,8 @@ function historyVerb(kind: string): string {
       return "✓";
     case "step_undone":
       return "↺";
+    case "quest_started":
+      return "▶ Commencée :";
     case "quest_done":
       return "★ Terminée :";
     case "quest_undone":

@@ -4,7 +4,8 @@ import { getStore, useAppState } from "../app/store.ts";
 import { questSubAreaId } from "../catalog/catalog-index.ts";
 import type { CatalogSeries, SeriesChapter } from "../catalog/types.ts";
 import { isQuestEntry } from "../catalog/types.ts";
-import { chapterProgress, isQuestDone, isQuestStarted, isRepeatableSeries, questProgress, resolveSeries, resolveSeriesQuestIds, seriesProgress, sharedSeriesIds, wasQuestDone } from "../domain/progress.ts";
+import { chapterProgress, isQuestDone, isQuestStarted, isRepeatableSeries, questProgress, resolveSeries, resolveSeriesQuestIds, seriesProgress, sharedSeriesIds } from "../domain/progress.ts";
+import { isQuestBlocked } from "../domain/prerequisites.ts";
 import { noteKey, type ProfileData } from "../domain/user-types.ts";
 import type { CatalogIndex } from "../catalog/catalog-index.ts";
 import { CountUp, Particles, ProgressRing } from "./effects.tsx";
@@ -227,12 +228,13 @@ function Chapter({
 function QuestRow({ questId, index, data, series }: { questId: number; index: CatalogIndex; data: ProfileData; series: CatalogSeries }) {
   const store = getStore();
   const quest = index.quests.get(questId);
+  const level = useAppState((state) => state.profile?.characterLevel ?? null);
   const shared = useMemo(() => sharedSeriesIds(index, data, questId).filter((id) => id !== series.id), [index, data, questId, series.id]);
   if (!quest) return null;
   const done = isQuestDone(data, questId);
   const started = isQuestStarted(data, quest);
   const progress = questProgress(data, quest);
-  const blocked = !done && !started && quest.prerequisiteQuestIds.some((id) => !wasQuestDone(data, id));
+  const blocked = !done && !started && isQuestBlocked(index, data, quest, level);
   const zone = zoneName(index, questSubAreaId(index, quest));
   return (
     <div className="quest-line">

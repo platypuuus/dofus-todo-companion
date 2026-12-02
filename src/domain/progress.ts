@@ -14,8 +14,7 @@ export function isQuestDone(data: ProfileData, questId: number): boolean {
 }
 
 export function wasQuestDone(data: ProfileData, questId: number): boolean {
-  const status = data.questStates.get(questId)?.status;
-  return status === "done" || status === "todo";
+  return isQuestDone(data, questId) || data.doneOnce.has(questId);
 }
 
 export function isStepDone(data: ProfileData, questId: number, stepId: number): boolean {
